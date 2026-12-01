@@ -1,0 +1,334 @@
+<title>Denkwijzer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: schriftpapier met ruitjes; bovenaan een groepkiezer, daaronder 8 onderwerp-tegels die openklappen tot een les */
+:root{
+  --paper:#F3F6FB; --grid:#DCE4F0; --ink:#1B2440; --ink-soft:#4A5677; --card:#FFFFFF; --line:#C9D3E4;
+  --pen:#2F5BD3; --pen-ink:#FFFFFF; --good:#1E8A52; --good-bg:#DDF3E6; --bad:#B4352B; --bad-bg:#FBE3E0; --star:#E8A317;
+  --t-brein:#FFD9CC; --t-geld:#D6F0D2; --t-kiezen:#E3DBFA; --t-uitstel:#FFE9B8; --t-meta:#CDEBF5; --t-bias:#FAD4E4; --t-wereld:#D3E2FF; --t-genen:#E1F2C9;
+  --on-tile:#1B2440;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111522; --grid:#1C2234; --ink:#E7ECF6; --ink-soft:#A6B0C8; --card:#181E2E; --line:#2C354C;
+  --pen:#7FA0FF; --pen-ink:#0E1220; --good:#6FD39C; --good-bg:#16382A; --bad:#FF8F84; --bad-bg:#3D1C1A; --star:#F5C04A;
+  --t-brein:#5A2E22; --t-geld:#244A2A; --t-kiezen:#3A2F5E; --t-uitstel:#57441A; --t-meta:#1D4655; --t-bias:#5A2540; --t-wereld:#24365E; --t-genen:#36481E;
+  --on-tile:#F1F4FA; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111522; --grid:#1C2234; --ink:#E7ECF6; --ink-soft:#A6B0C8; --card:#181E2E; --line:#2C354C;
+  --pen:#7FA0FF; --pen-ink:#0E1220; --good:#6FD39C; --good-bg:#16382A; --bad:#FF8F84; --bad-bg:#3D1C1A; --star:#F5C04A;
+  --t-brein:#5A2E22; --t-geld:#244A2A; --t-kiezen:#3A2F5E; --t-uitstel:#57441A; --t-meta:#1D4655; --t-bias:#5A2540; --t-wereld:#24365E; --t-genen:#36481E;
+  --on-tile:#F1F4FA; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:8px}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.brand h1{font-size:clamp(2.2rem,6vw,3.2rem);font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--pen)}
+.brand p{color:var(--ink-soft);max-width:46ch}
+.stars{font-family:var(--display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 14px}
+.stars b{color:var(--star);font-size:1.3rem}
+
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 14px}
+nav.tabs a{font-family:var(--display);font-weight:700;text-decoration:none;color:var(--ink-soft);padding:6px 14px;border-radius:10px;border:2px solid transparent}
+nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--card);border-color:var(--line)}
+
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.groups button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
+.groups button strong{display:block;font-family:var(--display);font-size:1.15rem;line-height:1.1}
+.groups button small{color:var(--ink-soft);font-size:.82rem}
+.groups button[aria-pressed="true"]{background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
+.groups button[aria-pressed="true"] small{color:var(--pen-ink);opacity:.85}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px}
+.tile{position:relative;text-align:left;background:var(--tile);color:var(--on-tile);border:2px solid transparent;border-radius:18px;padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:transform .15s}
+.tile:hover{transform:translateY(-3px) rotate(-.4deg)}
+.tile .ico{width:40px;height:40px}
+.tile .label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:700}
+.tile h3{font-size:1.3rem}
+.tile .done{position:absolute;top:12px;right:14px;font-size:1.5rem;color:var(--star)}
+
+.lesson{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden}
+.lesson-head{background:var(--tile);color:var(--on-tile);padding:18px 22px 22px;display:grid;gap:8px}
+.lesson-head .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{background:transparent;border:2px solid currentColor;border-radius:10px;padding:2px 12px;font-weight:700;color:var(--on-tile)}
+.speak{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:2px 12px;font-weight:700}
+.lesson-head h2{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+.lesson-head .label{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.8}
+.lesson-body{padding:20px 22px 24px;display:grid;gap:18px}
+.block{display:grid;gap:8px;min-width:0}
+.block h3{font-size:1.15rem;display:flex;gap:8px;align-items:center}
+.block h3 i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--tile);color:var(--on-tile);font-size:.95rem}
+.block p{max-width:65ch}
+.doe{border:2px dashed var(--line);border-radius:14px;padding:12px 14px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 14px}
+.opts button.right{background:var(--good-bg);border-color:var(--good)}
+.opts button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.feedback{border-radius:12px;padding:10px 14px;font-weight:700}
+.feedback.ok{background:var(--good-bg);color:var(--good)}
+.feedback.no{background:var(--bad-bg);color:var(--bad)}
+.feedback span{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.finish{justify-self:start;background:var(--pen);color:var(--pen-ink);border:0;border-radius:12px;padding:10px 18px;font-family:var(--display);font-weight:700;font-size:1.1rem}
+.finish[disabled]{opacity:.45;cursor:not-allowed}
+.nav-lessons{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:14px}
+.nav-lessons button{background:transparent;border:2px solid var(--line);border-radius:10px;padding:4px 12px}
+
+.page{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:18px}
+.page h2{font-size:clamp(1.6rem,4vw,2.1rem)}
+.page h3{font-size:1.2rem}
+.page p,.page li{max-width:70ch}
+.page ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.verdicts{display:grid;gap:10px}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.pill{font-family:var(--display);font-weight:700;font-size:.85rem;border-radius:999px;padding:1px 10px;white-space:nowrap;grid-row:span 2}
+.pill.no{background:var(--bad-bg);color:var(--bad)}
+.pill.half{background:var(--t-uitstel);color:var(--on-tile)}
+.pill.yes{background:var(--good-bg);color:var(--good)}
+.verdict strong{font-weight:700}
+.verdict p{color:var(--ink-soft)}
+.src a{color:var(--pen);overflow-wrap:anywhere}
+.note{font-size:.9rem;color:var(--ink-soft)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;min-width:560px;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display)}
+.reset{background:transparent;border:2px solid var(--line);border-radius:10px;padding:4px 12px;justify-self:start}
+@media (max-width:560px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-body{padding:16px}.lesson-head{padding:16px}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Denk<span>wijzer</span></h1>
+      <p>Acht onderwerpen over je brein, geld, kiezen en de wereld. Voor elke groep van de basisschool een eigen les.</p>
+    </div>
+    <div class="stars" aria-live="polite"><b>★</b> <span id="starCount">0</span>/32 lessen</div>
+  </header>
+
+  <nav class="tabs" aria-label="Onderdelen">
+    <a href="#lessen" data-view="lessen">Lessen</a>
+    <a href="#klopt-dit" data-view="klopt-dit">Klopt die post?</a>
+    <a href="#volwassenen" data-view="volwassenen">Voor ouders en leerkrachten</a>
+  </nav>
+
+  <main id="app"></main>
+</div>
+
+<script>
+const GROUPS=[
+  {id:"g12",name:"Groep 1-2",age:"4-6 jaar"},
+  {id:"g34",name:"Groep 3-4",age:"6-8 jaar"},
+  {id:"g56",name:"Groep 5-6",age:"8-10 jaar"},
+  {id:"g78",name:"Groep 7-8",age:"10-12 jaar"}
+];
+
+const ICONS={
+ brein:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 8a6 6 0 0 0-6 6 6 6 0 0 0-2 10 6 6 0 0 0 8 8V8Z"/><path d="M25 8a6 6 0 0 1 6 6 6 6 0 0 1 2 10 6 6 0 0 1-8 8V8Z"/><path d="M15 16h-3M25 20h3M15 25h-3"/></svg>',
+ geld:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="16" cy="18" r="9"/><circle cx="25" cy="24" r="9"/><path d="M25 20v8M22.5 22h4" stroke-linecap="round"/></svg>',
+ kiezen:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V20M20 20 10 8M20 20l10-12M6 9h6V3M34 9h-6V3"/></svg>',
+ uitstel:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="22" r="12"/><path d="M20 15v7l5 3M16 5h8"/></svg>',
+ meta:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="17" cy="17" r="10"/><path d="m25 25 9 9M13 15a4 4 0 1 1 5 4v2"/><circle cx="18" cy="24" r=".8" fill="currentColor"/></svg>',
+ bias:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20Z"/><circle cx="20" cy="20" r="4"/><path d="M8 34 32 6"/></svg>',
+ wereld:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="20" cy="20" r="14"/><path d="M6 20h28M20 6c5 5 5 23 0 28M20 6c-5 5-5 23 0 28"/></svg>',
+ genen:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M13 4c0 10 14 12 14 22 0 4-2 7-2 10M27 4c0 10-14 12-14 22 0 4 2 7 2 10M15 10h10M14 20h12M15 30h10"/></svg>'
+};
+
+const TOPICS=[
+{id:"brein",vak:"Neuroplasticiteit",les:{
+ g12:{t:"Oefenen maakt je slim",u:"In je hoofd zit je brein. Elke keer dat je iets oefent, zoals fietsen of je naam schrijven, maakt je brein een paadje. Hoe vaker je oefent, hoe makkelijker het gaat.",d:"Gooi een balletje of propje papier vijf keer in een emmer. Tel hoeveel er in gaan. Doe het morgen nog een keer. Gaat het beter?",q:{v:"Je kunt nog niet hinkelen. Wat helpt?",o:["Elke dag een beetje oefenen","Nooit meer proberen","Alleen kijken naar anderen"],a:0,x:"Oefenen maakt het paadje in je brein steeds sterker."},p:"Wat kon je vroeger nog niet, en nu wel?"},
+ g34:{t:"Paadjes in je hoofd",u:"Denk aan een grasveld. Loop je er één keer over, dan zie je bijna niets. Loop je er elke dag over, dan komt er een echt pad. Zo werkt je brein ook: als je vaak oefent, worden de verbindingen in je hoofd sterker.",d:"Schrijf je naam met je andere hand. Doe dit vijf dagen achter elkaar en bewaar elk briefje. Zie je verschil?",q:{v:"Waarom gaan de tafels van 3 na veel oefenen makkelijker?",o:["Je brein heeft er een sterk paadje voor gemaakt","Je bent ineens ouder","Sommige kinderen kunnen het nooit"],a:0,x:"Herhalen versterkt de verbindingen in je brein."},p:"Wat wil jij dit jaar leren door veel te oefenen?"},
+ g56:{t:"Je brein verbouwt zichzelf",u:"Je brein bestaat uit miljarden zenuwcellen (neuronen). Ze geven seintjes aan elkaar door via verbindingen. Als je iets nieuws leert, ontstaan er nieuwe verbindingen en worden verbindingen die je vaak gebruikt sterker. Dat heet neuroplasticiteit. Slaap is daarbij belangrijk: tijdens het slapen zet je brein wat je hebt geleerd vast.",d:"Leer vijf woorden in een taal die je niet kent. Overhoor jezelf vlak voor het slapen en de volgende ochtend weer. Hoeveel weet je nog?",q:{v:"Wanneer zet je brein nieuwe kennis extra goed vast?",o:["Als je goed slaapt","Als je de hele nacht gamet","Als je het maar één keer leest"],a:0,x:"Tijdens de slaap herhaalt je brein wat je overdag hebt geleerd."},p:"Merk je verschil in leren als je moe bent of uitgerust?"},
+ g78:{t:"Breinfabels ontmaskerd",u:"Je brein blijft je hele leven veranderen, maar vooral in je jeugd gaat het snel. Het voorste deel van je brein, dat helpt met plannen en jezelf beheersen, is pas klaar als je ergens in de twintig bent. Er gaan ook veel fabels rond. Je gebruikt niet maar 10% van je brein. Mensen zijn niet links- of rechtsbreinig. En lesgeven in jouw 'leerstijl' (kijken, luisteren of doen) maakt volgens onderzoek niet uit voor hoe goed je leert.",d:"Zoek op internet een bewering over het brein (bijvoorbeeld een filmpje of reclame). Klopt die? Zoek twee betrouwbare bronnen en vergelijk.",q:{v:"Welke uitspraak klopt?",o:["Je brein kan je hele leven nieuwe verbindingen maken","Je gebruikt maar 10% van je brein","Je leert alleen goed in je eigen leerstijl"],a:0,x:"De andere twee zijn bekende fabels. Onderzoek laat ze niet zien."},p:"Waarom denk je dat breinfabels zo vaak gedeeld worden?"}
+}},
+{id:"geld",vak:"Financiële educatie",les:{
+ g12:{t:"Wat is geld?",u:"Met geld kun je dingen kopen in de winkel. Vroeger ruilden mensen dingen: een appel voor een ei. Nu gebruiken we munten, briefjes of een pasje. Geld is op als je het hebt uitgegeven.",d:"Speel winkeltje. Leg een paar dingen neer met een prijs (1, 2 of 3 knopen). Je hebt 5 knopen. Wat koop je?",q:{v:"Je hebt 2 munten. Het snoepje kost 2 munten. Wat heb je over?",o:["Niets","3 munten","Heel veel"],a:0,x:"Als je alles uitgeeft, is je geld op."},p:"Waar komt het geld van papa, mama of je verzorgers vandaan?"},
+ g34:{t:"Sparen voor iets moois",u:"Sparen betekent: geld bewaren in plaats van het meteen uit te geven. Dan kun je later iets kopen dat duurder is. Een spaarpot helpt, want dan zie je je geld groeien.",d:"Kies iets dat je graag wilt en dat 10 euro kost. Je krijgt 1 euro per week. Teken een spaarkaart met 10 vakjes en kleur er elke week één in.",q:{v:"Je krijgt 2 euro per week en spaart voor iets van 8 euro. Hoeveel weken duurt het?",o:["4 weken","2 weken","8 weken"],a:0,x:"2 + 2 + 2 + 2 = 8, dus 4 weken."},p:"Wat zou jij graag willen sparen, en waarom?"},
+ g56:{t:"Nodig of leuk?",u:"Sommige dingen heb je echt nodig, zoals eten, kleding en een dak boven je hoofd. Andere dingen wil je graag, zoals een nieuw spel. Een budget is een plan voor je geld: hoeveel komt er binnen en waar geef je het aan uit? Zo weet je zeker dat je genoeg hebt voor wat nodig is.",d:"Je hebt 20 euro zakgeld voor een maand. Maak een plan: hoeveel spaar je, hoeveel geef je uit, waaraan? Schrijf het op en houd het een maand bij.",q:{v:"Wat is een behoefte (iets wat je echt nodig hebt)?",o:["Een winterjas als het koud is","Het nieuwste spel","Een derde paar sneakers"],a:0,x:"Een warme jas heb je nodig. De rest is leuk, maar niet nodig."},p:"Wanneer kocht jij iets waar je later spijt van had?"},
+ g78:{t:"Rente, reclame en 'later betalen'",u:"Zet je geld op een spaarrekening, dan krijg je rente: de bank betaalt je een klein beetje extra. Leen je geld, dan betaal jij juist rente. Dus lenen maakt iets duurder. Pas ook op met 'nu kopen, later betalen' en met reclame van influencers: zij worden vaak betaald om iets aan te prijzen. Een post die belooft dat je snel rijk wordt, wil meestal iets aan jou verkopen.",d:"Zoek een reclame of post van een influencer. Wie betaalt hiervoor? Wat willen ze dat jij doet? Wat wordt níet verteld?",q:{v:"Je leent 100 euro en betaalt 10% rente. Hoeveel moet je terugbetalen?",o:["110 euro","100 euro","90 euro"],a:0,x:"10% van 100 is 10, dus 100 + 10 = 110 euro."},p:"Wat zou jij doen als een filmpje belooft dat je snel rijk wordt?"}
+}},
+{id:"kiezen",vak:"Besluitvorming",les:{
+ g12:{t:"Kiezen is soms lastig",u:"Soms moet je kiezen: buiten spelen of tekenen? Je kunt niet alles tegelijk. Als je iets kiest, laat je iets anders liggen. Dat is niet erg.",d:"Leg twee speeltjes neer. Kies er één om mee te spelen. Vertel waarom je die koos.",q:{v:"Je mag één ijsje kiezen. Wat gebeurt er als je aardbei kiest?",o:["Je krijgt geen chocolade","Je krijgt alle smaken","Je krijgt niets"],a:0,x:"Als je één ding kiest, laat je het andere liggen."},p:"Wat vind jij moeilijk om te kiezen?"},
+ g34:{t:"Voor en tegen",u:"Bij een moeilijke keuze helpt het om te bedenken wat er goed en minder goed aan is. Dat heet voor- en nadelen. Schrijf ze op of teken ze, dan zie je het beter.",d:"Kies: op de fiets of lopend naar school? Teken twee kolommen met een duim omhoog en een duim omlaag en vul ze in.",q:{v:"Wat helpt je bij een lastige keuze?",o:["Voor- en nadelen bedenken","Snel kiezen zonder na te denken","Altijd doen wat een ander doet"],a:0,x:"Als je de voor- en nadelen kent, kies je beter."},p:"Over welke keuze heb jij lang nagedacht?"},
+ g56:{t:"Kans en gevolg",u:"Bij kiezen hoort risico: de kans dat iets misgaat, en hoe erg dat dan is. Leren skaten: de kans dat je valt is groot, maar het gevolg is meestal klein (een blauwe plek). Schaatsen op dun ijs: de kans dat je erdoor zakt is misschien klein, maar het gevolg is heel ernstig. Slim kiezen is kijken naar allebei.",d:"Bouw twee bruggetjes tussen twee stapels boeken: één van een slap stuk papier en één van papier dat je als een harmonica vouwt. Welke brug houdt een gum het langst? Welke zou je kiezen voor iets kostbaars?",q:{v:"Wat moet je bij een risico allebei bekijken?",o:["Hoe groot de kans is en hoe erg het gevolg is","Alleen wat je vrienden doen","Alleen wat het snelst is"],a:0,x:"Een kleine kans op iets heel ergs kan belangrijker zijn dan een grote kans op iets kleins."},p:"Noem iets wat je niet doet omdat het gevolg te groot is."},
+ g78:{t:"Slimmer beslissen",u:"Elke keuze kost iets: wat je niet kiest. Economen noemen dat alternatieve kosten. Ga je naar voetbal, dan kun je niet naar het feestje. Drie trucs helpen: 1) noem minstens drie mogelijkheden, niet twee; 2) geef ze punten op wat jij belangrijk vindt; 3) bij een grote keuze: slaap er een nacht over, zodat je niet beslist vanuit een opwelling.",d:"Kies een middelbare school (of een sport). Maak een tabel met drie opties en drie dingen die jij belangrijk vindt. Geef punten van 1 tot 5.",q:{v:"Wat zijn de alternatieve kosten als je zaterdag gaat werken voor 20 euro?",o:["Wat je die zaterdag anders had kunnen doen","De 20 euro","Niets"],a:0,x:"Wat je opgeeft is de 'prijs' van je keuze, ook al kost het geen geld."},p:"Welke grote keuze komt er voor jou aan, en hoe pak je die aan?"}
+}},
+{id:"uitstel",vak:"Uitstelgedrag",les:{
+ g12:{t:"Geen zin!",u:"Soms heb je geen zin om op te ruimen. Dat gevoel is heel normaal. Een truc: begin met één ding. Dan gaat de rest vaak vanzelf.",d:"Ruim samen één hoek op. Zet een liedje aan en probeer klaar te zijn voor het liedje stopt.",q:{v:"Je hebt geen zin om op te ruimen. Wat is een goede truc?",o:["Begin met één blokje","Wacht tot iemand anders het doet","Verstop alles onder je bed"],a:0,x:"Klein beginnen maakt het makkelijker."},p:"Waar heb jij soms geen zin in?"},
+ g34:{t:"Hap voor hap",u:"Een grote klus voelt soms als een enorme berg. Dan stel je hem uit. Maar een berg beklim je stap voor stap. Knip een grote taak in kleine stukjes en doe er één tegelijk.",d:"Kies een klus (bijvoorbeeld je kamer opruimen). Schrijf of teken drie kleine stappen. Zet een vinkje na elke stap.",q:{v:"Wat helpt bij een grote klus?",o:["Hem in kleine stukjes knippen","Alles op het laatste moment doen","Er niet aan denken"],a:0,x:"Kleine stappen voelen minder zwaar."},p:"Welke klus zou jij in stukjes kunnen knippen?"},
+ g56:{t:"Nu-jij en later-jij",u:"Je brein houdt van een fijn gevoel nú. Een saaie taak geeft een naar gevoel, dus kiest je brein voor iets leuks. Maar dan zit later-jij met de stress. Onderzoekers zeggen: uitstellen gaat vooral over gevoelens, niet over tijd. Wie dat snapt, kan er iets aan doen.",d:"Probeer de 5-minutenregel: zet een wekker op 5 minuten en begin aan iets dat je uitstelt. Na 5 minuten mag je stoppen. Hoe vaak ga je toch door?",q:{v:"Waarom stellen we vaak dingen uit?",o:["We willen een naar gevoel vermijden","We zijn lui geboren","We hebben altijd te weinig tijd"],a:0,x:"Uitstellen helpt even tegen een naar gevoel, maar later wordt het vaak erger."},p:"Hoe voelt het als je iets eindelijk af hebt?"},
+ g78:{t:"De uitstelval",u:"Uitstellen geeft meteen opluchting. Daardoor leert je brein: uitstellen voelt goed. Zo wordt het een gewoonte. Wat helpt volgens onderzoek: een als-dan-plan ('Als ik thuiskom en wat gegeten heb, dan doe ik 20 minuten huiswerk'), je telefoon in een andere kamer, en aardig zijn voor jezelf als het een keer misgaat. Wie zichzelf erg afkraakt, stelt de volgende keer juist meer uit.",d:"Maak voor deze week drie als-dan-plannen voor taken die je vaak uitstelt. Houd bij of het lukt.",q:{v:"Welke aanpak werkt het best tegen uitstellen?",o:["Een concreet als-dan-plan maken","Jezelf flink uitschelden","Wachten tot je er zin in hebt"],a:0,x:"Een vast plan neemt de keuze weg, zodat je minder hoeft te twijfelen."},p:"Wat leidt jou het meest af, en wat zou je eraan kunnen doen?"}
+}},
+{id:"meta",vak:"Metacognitie",les:{
+ g12:{t:"Hoe weet je dat?",u:"Je kunt nadenken over je eigen denken. Als je iets weet, kun je vertellen hoe je het weet. Als je iets moeilijk vindt, mag je dat zeggen. Dat is slim!",d:"Bouw een toren van blokken. Valt hij om? Bedenk samen: wat kun je de volgende keer anders doen?",q:{v:"Je puzzel lukt niet. Wat is slim?",o:["Bedenken wat je anders kunt proberen","Boos de puzzel weggooien","Meteen stoppen"],a:0,x:"Bedenken wat je anders kunt doen helpt je verder."},p:"Wat vond je vandaag moeilijk, en wat deed je toen?"},
+ g34:{t:"Het verkeerslicht",u:"Na een opdracht kun je jezelf een kleur geven. Groen: ik snap het. Oranje: ik snap het een beetje. Rood: ik snap het nog niet. Zo weet je zelf wat je nog moet oefenen, en weet de juf of meester waar je hulp nodig hebt.",d:"Geef jezelf na elke les vandaag een kleur: groen, oranje of rood. Wat kun je doen bij oranje of rood?",q:{v:"Je snapt de som nog niet. Welke kleur geef je?",o:["Rood, en ik vraag om hulp","Groen, dan lijkt het goed","Ik geef geen kleur"],a:0,x:"Eerlijk zijn over wat je nog niet snapt, helpt je om het te leren."},p:"Bij welk vak geef je jezelf vaak groen, en bij welk rood?"},
+ g56:{t:"Plannen, checken, terugkijken",u:"Goede leerders doen drie dingen. Vooraf: plannen (wat moet ik doen, hoe pak ik het aan?). Tijdens: checken (gaat het goed, moet ik iets veranderen?). Achteraf: terugkijken (wat ging goed, wat doe ik volgende keer anders?). Fouten zijn daarbij nuttig: ze laten zien wat je brein nog moet leren.",d:"Kies een opdracht. Schrijf vooraf je plan op, zet halverwege een vinkje of het werkt, en schrijf achteraf één tip voor jezelf.",q:{v:"Wat doe je bij 'terugkijken'?",o:["Bedenken wat je de volgende keer anders doet","Meteen aan iets nieuws beginnen","Je fouten uitgummen en vergeten"],a:0,x:"Terugkijken maakt van elke fout een les."},p:"Van welke fout heb jij veel geleerd?"},
+ g78:{t:"Leren hoe je leert",u:"Veel kinderen leren door hun tekst vaak opnieuw te lezen. Dat voelt goed, maar werkt matig. Onderzoek laat zien dat twee dingen veel beter werken: jezelf overhoren (uit je hoofd ophalen) en je leren spreiden over meerdere dagen. Ook handig: leg de stof uit aan iemand anders. Waar je vastloopt, weet je het nog niet echt.",d:"Leer voor je volgende toets op twee manieren: de helft door herlezen, de helft door jezelf te overhoren met flitskaartjes, verspreid over drie dagen. Welke helft ging beter?",q:{v:"Welke leermethode werkt volgens onderzoek het best?",o:["Jezelf overhoren, verspreid over dagen","De avond van tevoren alles herlezen","Belangrijke zinnen markeren"],a:0,x:"Ophalen uit je geheugen en spreiden zijn twee van de best onderzochte leertechnieken."},p:"Hoe leer jij nu voor een toets, en wil je iets veranderen?"}
+}},
+{id:"bias",vak:"Denkfouten (cognitieve bias)",les:{
+ g12:{t:"Je ogen houden je voor de gek",u:"Soms denkt je hoofd iets wat niet klopt. Giet water uit een breed glas in een smal, hoog glas. Het lijkt meer, maar het is evenveel water!",d:"Doe de proef met water en twee verschillende glazen. Wat denk je eerst? Wat zie je als je terug giet?",q:{v:"Er zit evenveel water in een hoog glas als in een laag glas. Waar zit meer in?",o:["Het is evenveel","In het hoge glas","In het lage glas"],a:0,x:"Je ogen laten zich foppen door de vorm van het glas."},p:"Heb je wel eens iets gezien wat anders bleek te zijn?"},
+ g34:{t:"Iedereen doet het!",u:"Als iedereen iets doet, wil je het vaak ook. Dat heet meelopen. Soms is dat fijn, maar soms doen veel mensen iets wat niet slim is. Denk dan zelf na: vind ík dit goed?",d:"Speel 'Wie loopt mee?': drie kinderen geven expres hetzelfde foute antwoord op een makkelijke vraag. Wat doet het vierde kind?",q:{v:"Al je vrienden zeggen dat een spel leuk is. Wat doe je?",o:["Zelf bedenken of jij het leuk vindt","Altijd meedoen","Nooit naar vrienden luisteren"],a:0,x:"Naar anderen luisteren is prima, maar denk ook zelf na."},p:"Wanneer liep jij een keer mee terwijl je het eigenlijk niet wilde?"},
+ g56:{t:"Je brein zoekt gelijk",u:"Je brein neemt graag kortere wegen. Dat is handig, maar leidt soms tot denkfouten. Twee bekende: de bevestigingsfout (je let vooral op dingen die laten zien dat je gelijk hebt) en het ankereffect (het eerste getal dat je hoort, blijft hangen. 'Van 100 voor 50!' voelt goedkoop, ook als 50 veel is).",d:"Vraag de helft van de klas: 'Is een olifant zwaarder of lichter dan 1.000 kilo? Hoe zwaar?' Vraag de andere helft hetzelfde met 10.000 kilo. Vergelijk de gemiddelden. (Echt antwoord: ongeveer 4.000 tot 6.000 kilo.)",q:{v:"Een spel kostte '80 euro, nu 40!'. Welke denkfout kan hier meespelen?",o:["Het ankereffect","Meelopen","Er is geen denkfout"],a:0,x:"Het eerste getal (80) maakt dat 40 als koopje voelt."},p:"Waar zie je 'van-voor'-prijzen in winkels of apps?"},
+ g78:{t:"Hoe een post je brein bespeelt",u:"Reclame en social media gebruiken denkfouten. Een beroemde naam bij een uitspraak maakt het geloofwaardiger (autoriteit), ook als die persoon het nooit zei. '90% vetvrij' klinkt beter dan '10% vet' (framing). En wat je vaak ziet, lijkt vaker voor te komen dan het echt doet (beschikbaarheid). Voorbeeld: een Instagram-post zegt dat Elon Musk iets zei over AI-miljonairs. Dat zei hij niet, het was de baas van chipfabrikant Nvidia.",d:"Zoek drie posts of reclames. Welke denkfout gebruiken ze: autoriteit, framing, meelopen of iets anders? Maak er een poster van.",q:{v:"'9 van de 10 tandartsen raden het aan!' Welke truc is dit?",o:["Autoriteit en meelopen","Het ankereffect","Er zit geen truc in"],a:0,x:"Deskundigen (autoriteit) en 'bijna iedereen' (meelopen) moeten je overtuigen. Vraag: wie heeft het onderzocht?"},p:"Welke post heeft jou wel eens voor de gek gehouden?"}
+}},
+{id:"wereld",vak:"Geopolitiek",les:{
+ g12:{t:"Waar komt mijn banaan vandaan?",u:"Bananen groeien niet in Nederland. Het is hier te koud. Ze komen met een grote boot van ver weg, uit warme landen. Zo helpen landen elkaar.",d:"Zoek samen in de keuken drie dingen. Kijk op de verpakking of vraag: uit welk land komt het? Zoek het op een wereldbol of kaart.",q:{v:"Waarom groeien bananen niet in Nederland?",o:["Het is hier te koud","Nederlanders houden niet van bananen","Bananen groeien alleen op schepen"],a:0,x:"Bananen hebben het hele jaar warmte nodig."},p:"Wat eet jij dat van ver weg komt?"},
+ g34:{t:"Landen ruilen",u:"Elk land maakt dingen goed. Nederland verkoopt veel bloemen, kaas en machines. Andere landen verkopen ons bananen, cacao voor chocolade of telefoons. Dat heet handel. Zo hebben landen elkaar nodig.",d:"Speel ruilhandel: de ene groep heeft 'kaas', de andere 'bananen', de derde 'telefoons'. Ruil zo dat iedereen van alles iets heeft.",q:{v:"Waar komt de meeste cacao voor chocolade vandaan?",o:["Uit warme landen in Afrika, zoals Ivoorkust en Ghana","Uit Nederland","Uit de Noordpool"],a:0,x:"Ivoorkust en Ghana leveren samen ongeveer de helft tot twee derde van alle cacao."},p:"Wat zou er gebeuren als landen niet meer met elkaar handelen?"},
+ g56:{t:"Havens, schepen en grondstoffen",u:"De haven van Rotterdam is de grootste van Europa. Elke dag komen er containers vol spullen binnen. Als er ergens iets misgaat, merk je dat overal. In 2021 lag een enorm containerschip zes dagen dwars in het Suezkanaal in Egypte. Honderden schepen moesten wachten, en spullen in winkels kwamen later aan.",d:"Pak een atlas. Zoek het Suezkanaal en Rotterdam. Hoe moet een schip uit China varen als het kanaal dicht is? Hoeveel langer is die route ongeveer?",q:{v:"Waarom merkte Europa het toen het Suezkanaal dicht zat?",o:["Schepen met spullen kwamen te laat","Het werd kouder in Europa","De haven van Rotterdam ging dicht"],a:0,x:"Veel schepen tussen Azië en Europa varen door het Suezkanaal."},p:"Welke spullen in jouw huis hebben waarschijnlijk op een schip gestaan?"},
+ g78:{t:"Macht en afhankelijkheid",u:"Geopolitiek gaat over hoe landen, macht, geld en grondstoffen elkaar beïnvloeden. Landen hebben elkaar nodig, en dat geeft macht. Europa kocht jarenlang veel gas uit Rusland. Na de inval in Oekraïne in 2022 werd dat een probleem en stegen energieprijzen. Ook Nederland heeft macht: ASML in Veldhoven maakt machines waarmee de modernste computerchips worden gemaakt. Daarom praten regeringen mee over aan wie die machines verkocht mogen worden.",d:"Kies een nieuwsbericht over twee landen (gebruik bijvoorbeeld NOS Jeugdjournaal). Beantwoord: wie heeft wat nodig van wie? Wie heeft de meeste macht, en waarom?",q:{v:"Waarom is ASML belangrijk voor de wereld?",o:["Het maakt machines voor de modernste chips","Het is de grootste haven","Het maakt alle telefoons van de wereld"],a:0,x:"Bijna alle allermodernste chips worden met ASML-machines gemaakt."},p:"Is het slim als een land voor belangrijke dingen van één ander land afhangt?"}
+}},
+{id:"genen",vak:"Epigenetica",les:{
+ g12:{t:"Twee plantjes",u:"Planten hebben water en zon nodig om te groeien. Twee zaadjes van dezelfde soort groeien heel anders als het ene wel zon krijgt en het andere niet. Jij hebt ook goede dingen nodig om te groeien: eten, slapen en buiten spelen.",d:"Zaai twee boontjes in twee bekertjes. Zet er één in de vensterbank en één in een donkere kast. Kijk elke dag wat er gebeurt.",q:{v:"Wat heeft een plantje nodig om goed te groeien?",o:["Water en zonlicht","Alleen snoep","Een donkere kast"],a:0,x:"Planten maken hun eten met zonlicht en water."},p:"Wat heb jij nodig om je fijn te voelen?"},
+ g34:{t:"Je eigen receptenboek",u:"In al je cellen zit DNA. Dat is een soort receptenboek voor je lichaam: het bepaalt bijvoorbeeld de kleur van je ogen. Je krijgt de helft van je moeder en de helft van je vader. Daardoor lijk je op allebei, maar ben je toch uniek.",d:"Maak een tabel: oogkleur, haarkleur, kunnen je oorlelletjes los of vast? Vul in voor jezelf en (als dat kan) voor familie. Wat lijkt op elkaar?",q:{v:"Van wie krijg je je DNA?",o:["De helft van je moeder, de helft van je vader","Alleen van je opa","Van je beste vriend"],a:0,x:"Je krijgt van elke ouder de helft."},p:"Op wie lijk jij, en waarin?"},
+ g56:{t:"Genen aan en uit",u:"Je DNA bevat genen: recepten voor je lichaam. Niet alle recepten worden steeds gebruikt. Je cellen zetten als het ware bladwijzers in het receptenboek, zodat sommige recepten wel en andere niet worden gebruikt. Wat je eet, hoeveel je slaapt en beweegt, en waar je woont kan invloed hebben op die bladwijzers. Dat heet epigenetica. Het boek zelf verandert niet.",d:"Houd een week bij hoeveel je slaapt en beweegt. Voel je verschil in energie op dagen met veel of weinig slaap?",q:{v:"Wat verandert er bij epigenetica?",o:["Welke genen gebruikt worden","De letters van je DNA","Je oogkleur na het sporten"],a:0,x:"Je DNA blijft hetzelfde. Wat verandert, is welke genen aan of uit staan."},p:"Welke gewoonte zou je gezonder kunnen maken?"},
+ g78:{t:"Wat weten we echt?",u:"Eeneiige tweelingen hebben precies hetzelfde DNA. Toch worden ze in de loop van hun leven steeds iets meer verschillend, ook in hun epigenetische 'bladwijzers'. Leefstijl en omgeving spelen dus mee. Maar epigenetica is een jonge wetenschap en er wordt veel overdreven. Als een winkel zegt dat een pil of drankje je genen 'herprogrammeert', is dat meestal reclame en geen bewezen wetenschap.",d:"Zoek een product dat beweert iets met je genen of DNA te doen. Welke bewijzen geven ze? Wie verdient eraan? Zoek één onafhankelijke bron.",q:{v:"Een webshop zegt: 'Onze vitaminepil zet je slechte genen uit!' Wat denk je?",o:["Kritisch zijn: waar is het bewijs?","Meteen kopen","Het klopt vast, want het staat online"],a:0,x:"Grote beloftes vragen om goed bewijs. Daar ontbreekt het vaak aan."},p:"Waarom gebruiken winkels wetenschappelijke woorden in reclame?"}
+}}
+];
+
+const KEY="denkwijzer-v1";
+let state={group:"g56",done:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.group)state={group:s.group,done:s.done||{}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+let openTopic=null, answered=null;
+const app=document.getElementById("app");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function updateStars(){document.getElementById("starCount").textContent=Object.keys(state.done).length}
+
+function groupBar(){
+  return `<div class="groups" role="group" aria-label="Kies je groep">${GROUPS.map(g=>`<button type="button" data-group="${g.id}" aria-pressed="${g.id===state.group}"><strong>${g.name}</strong><small>${g.age}</small></button>`).join("")}</div>`;
+}
+
+function renderGrid(){
+  app.innerHTML=groupBar()+`<div class="grid">${TOPICS.map(t=>{const l=t.les[state.group];const done=state.done[t.id+"-"+state.group];
+    return `<button type="button" class="tile" style="--tile:var(--t-${t.id})" data-topic="${t.id}">
+      <span class="ico" aria-hidden="true">${ICONS[t.id]}</span>
+      <span class="label">${esc(t.vak)}</span><h3>${esc(l.t)}</h3>
+      ${done?'<span class="done" aria-label="Klaar">★</span>':""}</button>`}).join("")}</div>`;
+}
+
+function renderLesson(){
+  const idx=TOPICS.findIndex(t=>t.id===openTopic);const t=TOPICS[idx];const l=t.les[state.group];const g=GROUPS.find(x=>x.id===state.group);
+  const done=state.done[t.id+"-"+state.group];
+  const opts=l.q.o.map((o,i)=>({o,i}));
+  // vaste, maar niet altijd-eerste volgorde per les
+  const shift=(idx+GROUPS.indexOf(g))%opts.length; const order=opts.slice(shift).concat(opts.slice(0,shift));
+  app.innerHTML=groupBar()+`<article class="lesson" style="--tile:var(--t-${t.id})">
+   <div class="lesson-head">
+     <div class="row"><button type="button" class="back" data-act="back">← Alle onderwerpen</button>
+     <button type="button" class="speak" data-act="speak">Lees voor</button></div>
+     <span class="label">${esc(t.vak)} · ${g.name}</span>
+     <h2>${esc(l.t)}</h2>
+   </div>
+   <div class="lesson-body">
+     <section class="block"><h3><i>1</i>Wat is het?</h3><p>${esc(l.u)}</p></section>
+     <section class="block doe"><h3><i>2</i>Doe het!</h3><p>${esc(l.d)}</p></section>
+     <section class="block"><h3><i>3</i>Denkvraag</h3><p><strong>${esc(l.q.v)}</strong></p>
+       <div class="opts">${order.map(({o,i})=>`<button type="button" data-ans="${i}" class="${answered===null?"":(i===l.q.a?"right":(i===answered?"wrong":""))}" ${answered!==null?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+       ${answered===null?"":`<div class="feedback ${answered===l.q.a?"ok":"no"}" role="status">${answered===l.q.a?"Goed zo!":"Bijna! Het goede antwoord is groen."}<span>${esc(l.q.x)}</span></div>`}
+     </section>
+     <section class="block"><h3><i>4</i>Praat erover</h3><p>${esc(l.p)}</p></section>
+     <button type="button" class="finish" data-act="finish" ${answered===null&&!done?"disabled":""}>${done?"★ Les voltooid":"Klaar, geef me een ster"}</button>
+     <div class="nav-lessons">
+       <button type="button" data-act="prev" ${idx===0?"hidden":""}>← ${esc(TOPICS[idx-1]?.les[state.group].t||"")}</button>
+       <button type="button" data-act="next" ${idx===TOPICS.length-1?"hidden":""}>${esc(TOPICS[idx+1]?.les[state.group].t||"")} →</button>
+     </div>
+   </div></article>`;
+}
+
+function renderFact(){
+  app.innerHTML=`<article class="page">
+   <h2>Klopt die Instagram-post?</h2>
+   <p>De post van een gezondheidswebshop laat kinderen zien met onderwerpen die 'op school niet geleerd worden', met erbij een citaat van Elon Musk. Wat klopt er wel en niet?</p>
+   <div class="verdicts">
+    <div class="verdict"><span class="pill no">Klopt niet</span><strong>"Elon Musk zei: AI maakt in 5 jaar meer miljonairs dan het internet in 20 jaar."</strong><p>Deze uitspraak is van Jensen Huang, de baas van chipmaker Nvidia, in de All-In Podcast. Musk zegt wel andere dingen over AI en geld, maar dit niet. De naam Musk wordt gebruikt omdat die meer indruk maakt.</p></div>
+    <div class="verdict"><span class="pill half">Deels</span><strong>"Dit leren kinderen niet op school."</strong><p>Een deel wél. Burgerschap en digitale geletterdheid krijgen nieuwe kerndoelen, scholen doen massaal mee aan de Week van het geld, en 'leren leren' zit in veel methodes. Geopolitiek, epigenetica en denkfouten staan inderdaad zelden op het rooster.</p></div>
+    <div class="verdict"><span class="pill yes">Klopt</span><strong>De onderwerpen zelf bestaan echt en zijn nuttig.</strong><p>Metacognitie heeft zelfs een van de sterkste bewijzen in onderwijsonderzoek (ongeveer 8 maanden extra leerwinst per jaar volgens de Britse Education Endowment Foundation). Uitstelgedrag gaat volgens onderzoek vooral over gevoelens, niet over tijd. Financiële educatie werkt als het goed is opgezet.</p></div>
+    <div class="verdict"><span class="pill half">Let op</span><strong>De bedoeling van de post.</strong><p>Het is een carrousel met AI-plaatjes van een webshop, met 'Follow my good friend…' eronder. Zulke posts verkopen meestal een cursus, app of een 'snel rijk met AI'-belofte. Het onderwerp is goed, de verpakking is marketing.</p></div>
+   </div>
+   <p class="note">Dia 1, 11 en 12 van de carrousel waren niet te zien op de screenshots, dus die zijn niet gecontroleerd.</p>
+   <h3>Bronnen</h3>
+   <ul class="src">
+    <li><a href="https://www.entrepreneur.com/business-news/nvidia-ceo-jensen-huang-says-ai-will-create-millionaires/495134" target="_blank" rel="noopener">Entrepreneur: Jensen Huang over AI-miljonairs</a></li>
+    <li><a href="https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/metacognition-and-self-regulation" target="_blank" rel="noopener">EEF: Metacognition and self-regulation (+8 maanden)</a></li>
+    <li><a href="https://www.rijksoverheid.nl/actueel/nieuws/2025/11/21/belangrijke-mijlpaal-in-herziening-curriculum-met-laatste-kerndoelen" target="_blank" rel="noopener">Rijksoverheid: nieuwe kerndoelen (nov. 2025)</a></li>
+    <li><a href="https://www.wijzeringeldzaken.nl/bibliotheek/media/pdf/effectiviteitsonderzoek-lesmateriaal-2017.pdf" target="_blank" rel="noopener">Wijzer in geldzaken: effectiviteit lesmateriaal</a></li>
+    <li><a href="https://www.scientificamerican.com/article/sloth-to-stop-procrastinating-focus-on-emotions/" target="_blank" rel="noopener">Scientific American: uitstellen en emoties (Sirois en Pychyl)</a></li>
+   </ul>
+  </article>`;
+}
+
+function renderAdults(){
+  app.innerHTML=`<article class="page">
+   <h2>Voor ouders en leerkrachten</h2>
+   <p>Denkwijzer biedt 32 korte lessen: 8 onderwerpen, elk in een versie voor groep 1-2, 3-4, 5-6 en 7-8. Elke les heeft vier stappen: uitleg, een doe-opdracht, een denkvraag met uitleg en een gespreksvraag. Een les duurt 10 tot 20 minuten. Voor groep 1-3 kun je de knop <em>Lees voor</em> gebruiken.</p>
+   <h3>Zo is het opgebouwd</h3>
+   <div class="tablewrap"><table>
+    <thead><tr><th>Onderwerp</th><th>Groep 1-2</th><th>Groep 3-4</th><th>Groep 5-6</th><th>Groep 7-8</th></tr></thead>
+    <tbody>${TOPICS.map(t=>`<tr><td><strong>${esc(t.vak)}</strong></td>${GROUPS.map(g=>`<td>${esc(t.les[g.id].t)}</td>`).join("")}</tr>`).join("")}</tbody>
+   </table></div>
+   <h3>Waar de inhoud op leunt</h3>
+   <ul>
+    <li><strong>Metacognitie:</strong> plannen, monitoren en evalueren (EEF Teaching and Learning Toolkit). Voor groep 7-8: zelf overhoren en spreiden, de best onderzochte leertechnieken (Dunlosky e.a., 2013).</li>
+    <li><strong>Uitstelgedrag:</strong> uitstellen als kortetermijn-stemmingsherstel (Sirois en Pychyl, 2013) en als-dan-plannen (Gollwitzer).</li>
+    <li><strong>Neuroplasticiteit:</strong> oefenen versterkt verbindingen, slaap helpt bij vastleggen. Bewust geen overdreven 'growth mindset'-beloftes: recente meta-analyses vinden kleine effecten van mindset-interventies (Macnamara en Burgoyne, 2023).</li>
+    <li><strong>Financiële educatie:</strong> sluit aan op de Nibud-leerdoelen en de Week van het geld van Wijzer in geldzaken.</li>
+    <li><strong>Denkfouten:</strong> eerst laten ervaren, dan de naam geven. Dat maakt de denkfout later makkelijker te herkennen.</li>
+    <li><strong>Epigenetica en geopolitiek:</strong> vereenvoudigd tot concrete beelden (receptenboek met bladwijzers, schepen en havens), met in groep 7-8 nadruk op kritisch kijken naar claims.</li>
+   </ul>
+   <h3>Koppeling met school</h3>
+   <p>De lessen passen bij de nieuwe kerndoelen burgerschap en digitale geletterdheid (verwacht in de wet per 1 augustus 2027) en bij 'leren leren'. Denkwijzer vervangt geen lesmethode. Het is een startpunt voor een gesprek in de klas of aan de keukentafel.</p>
+   <p class="note">De voortgang (sterren) wordt alleen in deze browser bewaard.</p>
+   <button type="button" class="reset" data-act="reset">Sterren wissen</button>
+  </article>`;
+}
+
+function speakLesson(){
+  try{
+    const l=TOPICS.find(t=>t.id===openTopic).les[state.group];
+    const synth=window.speechSynthesis; if(!synth)return;
+    synth.cancel();
+    const u=new SpeechSynthesisUtterance(`${l.t}. ${l.u} Doe het! ${l.d} Denkvraag: ${l.q.v} ${l.q.o.join(". Of: ")}.`);
+    u.lang="nl-NL"; u.rate=.92;
+    const v=synth.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("nl")); if(v)u.voice=v;
+    synth.speak(u);
+  }catch(e){}
+}
+
+function view(){const h=location.hash.replace("#","");return ["lessen","klopt-dit","volwassenen"].includes(h)?h:"lessen"}
+function render(){
+  const v=view();
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.view===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="klopt-dit")renderFact(); else if(v==="volwassenen")renderAdults(); else if(openTopic)renderLesson(); else renderGrid();
+  updateStars();
+}
+
+app.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.group){state.group=b.dataset.group;answered=null;save();render();return}
+  if(b.dataset.topic){openTopic=b.dataset.topic;answered=null;render();window.scrollTo({top:0});return}
+  if(b.dataset.ans!==undefined){answered=+b.dataset.ans;render();return}
+  const act=b.dataset.act;
+  if(act==="back"){try{speechSynthesis.cancel()}catch(e){}openTopic=null;answered=null;render()}
+  if(act==="speak")speakLesson();
+  if(act==="finish"){state.done[openTopic+"-"+state.group]=true;save();render()}
+  if(act==="prev"||act==="next"){const i=TOPICS.findIndex(t=>t.id===openTopic)+(act==="next"?1:-1);openTopic=TOPICS[i].id;answered=null;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo({top:0})}
+  if(act==="reset"){state.done={};save();render()}
+});
+window.addEventListener("hashchange",()=>{openTopic=null;answered=null;render()});
+render();
+</script>
