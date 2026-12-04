@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
+<title>Sportwekker BJK & UFC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: matchdag-bord, kort en zakelijk, Nederlands.
+   IDEA: het zwart-witte tijdenbord bij de stadionpoort, met een rode UFC-hoek.
+   PICTURE: het programma zelf: grote hangende tijden, aftellers, zender per regel.
+   COLOUR and TYPE: zwart/wit (Beşiktaş), rood #d20a11 voor UFC en alarmen; Oswald + Barlow.
+   LAYOUT: kop met eerstvolgende wedstrijd en aftelling, filter, dan de lijst; instellingen onderaan. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#0b0b0c);--card:light-dark(#fff,#151517);--ink:light-dark(#0b0b0c,#f2f2f0);--mut:light-dark(#5c5c60,#a3a3a8);--line:light-dark(#dcdcd8,#2a2a2e);--red:#d20a11}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.t,.big{font-family:Oswald,Impact,sans-serif;letter-spacing:.01em}
+.hero{background:#0b0b0c;color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 26px;background-image:repeating-linear-gradient(90deg,#0b0b0c 0 38px,#141416 38px 76px)}
+.wrap{max-width:1000px;margin:0 auto}
+h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:700}
+.sub{color:#bdbdc2;margin:.3em 0 0}
+.next{margin-top:20px;border:2px solid #fff;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:end;background:#0b0b0cdd}
+.next.ufc{border-color:var(--red)}
+.next .lab{font-size:14px;color:#bdbdc2;grid-column:1/-1}
+.next .t{font-size:clamp(22px,4.5vw,32px);line-height:1.1}
+.big{font-size:clamp(30px,7vw,52px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.next .meta{color:#ddd}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.red{border-color:var(--red);background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sp{flex:1}
+.st{font-size:13px;color:var(--mut)}
+main{padding:8px max(5vw,16px) 40px}
+.day{font:700 15px Oswald,sans-serif;color:var(--mut);margin:26px 0 8px;text-transform:capitalize}
+.ev{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 16px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ink);padding:14px 16px;margin-bottom:10px}
+.ev.ufc{border-left-color:var(--red)}
+.ev.live{box-shadow:0 0 0 2px var(--red) inset}
+.tm{font:700 28px/1 Oswald,sans-serif;white-space:nowrap}
+.tm small{display:block;font:400 13px Barlow,sans-serif;color:var(--mut);margin-top:6px}
+.ttl{font:700 20px/1.2 Oswald,sans-serif}
+.info{color:var(--mut);font-size:15px}
+.ch{display:inline-block;margin-top:6px;font-weight:600;padding:2px 8px;background:var(--ink);color:var(--bg);font-size:14px}
+.ev.ufc .ch{background:var(--red);color:#fff}
+.cd{text-align:right;font:500 18px Oswald,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cd .al{display:block;font:400 13px Barlow,sans-serif;color:var(--mut)}
+details.card{grid-column:1/-1;margin-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+td.w{color:var(--mut);white-space:nowrap}
+tr.main td{font-weight:600}
+.seg td{font:700 13px Barlow;color:var(--red);border:0;padding-top:12px}
+.set{background:var(--card);border:1px solid var(--line);padding:18px;margin-top:30px}
+.set h2{margin:0 0 6px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+label{font-size:14px;color:var(--mut);display:block}
+input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--red);color:#fff;padding:14px 18px;max-width:92vw;font-weight:600;box-shadow:0 8px 30px #0006;display:none;z-index:9}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+@media(max-width:600px){.ev{grid-template-columns:70px minmax(0,1fr)}.cd{grid-column:2;text-align:left}.tm{font-size:24px}.next{grid-template-columns:1fr}.big{text-align:left}}
+@media(prefers-reduced-motion:no-preference){.ev.soon .cd{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{color:var(--red)}}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>Sportwekker: Beşiktaş & UFC</h1>
+  <p class="sub">Live programma met zender. Alarm 24 uur, 1 uur en 5 minuten van tevoren.</p>
+  <div id="next" class="next"><span class="lab">Programma laden…</span></div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <button data-f="all" aria-pressed="true">Alles</button>
+  <button data-f="bjk" aria-pressed="false">Beşiktaş</button>
+  <button data-f="ufc" aria-pressed="false">UFC</button>
+  <span class="sp"></span>
+  <button id="notif" class="red">Meldingen aanzetten</button>
+  <button id="ics">Alles in agenda</button>
+  <span class="st" id="st"></span>
+</div></div>
+<main><div class="wrap">
+  <div id="list"><div class="empty">Programma laden…</div></div>
+  <section class="set">
+    <h2>Zenders in Nederland</h2>
+    <p class="info">De databron geeft vaak alleen Amerikaanse zenders. Daarom staat hier per competitie de Nederlandse zender; pas aan als het anders is.</p>
+    <div class="grid" id="chs"></div>
+    <h2>Herinneringen</h2>
+    <p class="info">Meldingen werken zolang deze pagina open staat (laat een tabblad openstaan). Voor alarmen die altijd afgaan, ook met je telefoon op slot: tik op <b>Alles in agenda</b>. Elke wedstrijd krijgt dan drie alarmen in je agenda (24 uur, 1 uur, 5 minuten). Doe dit opnieuw als er wedstrijden bijkomen.</p>
+    <label><input type="checkbox" id="sound" checked style="width:auto;min-height:0"> Geluid bij melding</label>
+  </section>
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const BJK=1895, API='https://site.api.espn.com/apis/site/v2/sports/';
+const SOCCER=[['tur.1','Süper Lig'],['uefa.europa','Europa League'],['uefa.champions','Champions League'],['uefa.europa.conf','Conference League'],['tur.cup','Turkse beker']];
+const DEF_CH={'Süper Lig':'Geen NL-zender · stream: TOTO / bet365 / Unibet · TR: beIN Sports','Europa League':'Ziggo Sport','Champions League':'Ziggo Sport','Conference League':'Ziggo Sport','Turkse beker':'Stream: TOTO / bet365 · TR: ATV','UFC':'HBO Max (Sport) · soms Eurosport 1'};
+const ALERTS=[[1440,'24 uur'],[60,'1 uur'],[5,'5 minuten']];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let chans=Object.assign({},DEF_CH,ls.get('sw_ch',{}));
+let fired=ls.get('sw_fired',{}), filter=ls.get('sw_f','all'), events=ls.get('sw_cache',[]);
+const fT=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+const fD=d=>d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+const dk=d=>d.toLocaleDateString('sv-SE');
+const ymd=d=>dk(d).replace(/-/g,'');
+function left(ms){if(ms<=0)return 'nu';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d}d ${h}u`:h?`${h}u ${String(mi).padStart(2,'0')}m`:`${mi} min`}
+
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function loadSoccer(){
+  const out=[];
+  await Promise.all(SOCCER.map(async([lg,name])=>{
+    let d;try{d=await j(`${API}soccer/${lg}/teams/${BJK}/schedule?fixture=true`)}catch{return}
+    for(const e of d.events||[]){
+      const c=e.competitions?.[0];if(!c)continue;
+      const h=c.competitors.find(x=>x.homeAway=='home'),a=c.competitors.find(x=>x.homeAway=='away');
+      const bc=[...new Set((c.broadcasts||[]).map(b=>b.media?.shortName||b.names?.join(', ')).filter(Boolean))];
+      out.push({id:'s'+e.id,kind:'bjk',comp:name,start:e.date,title:`${h?.team?.displayName} – ${a?.team?.displayName}`,
+        venue:c.venue?.fullName||'',state:c.status?.type?.state||'pre',detail:c.status?.type?.shortDetail||'',
+        score:c.status?.type?.state!='pre'?`${h?.score?.displayValue??h?.score??''}–${a?.score?.displayValue??a?.score??''}`:'',espn:bc});
+    }
+  }));
+  return out;
+}
+async function loadUfc(){
+  const now=new Date(),end=new Date(now.getTime()+75*864e5),from=new Date(now.getTime()-864e5);
+  const d=await j(`${API}mma/ufc/scoreboard?dates=${ymd(from)}-${ymd(end)}&limit=100`);
+  return (d.events||[]).map(e=>{
+    const cs=[...e.competitions].sort((a,b)=>new Date(a.date)-new Date(b.date));
+    const main=cs[cs.length-1],mainStart=main?.date||e.date;
+    const fights=cs.map(c=>({t:c.date,seg:c.date==mainStart?'Main card':'Voorprogramma',w:c.type?.abbreviation||'',
+      a:(c.competitors||[]).sort((x,y)=>x.order-y.order).map(x=>({n:x.athlete?.displayName,f:x.athlete?.flag?.alt,r:x.records?.[0]?.summary,win:x.winner})),
+      st:c.status?.type?.shortDetail||''})).reverse();
+    const bc=[...new Set(cs.flatMap(c=>(c.broadcasts||[]).flatMap(b=>b.names||[])))];
+    const live=cs.some(c=>c.status?.type?.state=='in'),done=cs.every(c=>c.status?.type?.state=='post');
+    return {id:'u'+e.id,kind:'ufc',comp:'UFC',start:mainStart,prelims:e.date,title:e.name,
+      headline:main?(main.competitors||[]).map(x=>x.athlete?.displayName).join(' vs '):'',
+      venue:e.competitions?.[0]?.venue?.fullName||'',state:live?'in':done?'post':'pre',fights,espn:bc};
+  });
+}
+async function refresh(){
+  $('#st').textContent='Bijwerken…';
+  const [s,u]=await Promise.allSettled([loadSoccer(),loadUfc()]);
+  const got=[...(s.value||[]),...(u.value||[])];
+  if(got.length){
+    const cut=Date.now()-6*36e5;
+    events=got.filter(e=>new Date(e.start).getTime()>cut||e.state=='in').sort((a,b)=>new Date(a.start)-new Date(b.start));
+    ls.set('sw_cache',events);
+    $('#st').textContent='Bijgewerkt '+fT(new Date());
+  }else $('#st').textContent=events.length?'Offline: laatst bekende programma':'Kon programma niet laden';
+  render();
+}
+const chOf=e=>chans[e.comp]||'Zender onbekend';
+function render(){
+  const list=events.filter(e=>filter=='all'||e.kind==filter);
+  const now=Date.now(),nx=list.find(e=>e.state=='in')||list.find(e=>new Date(e.start)>now);
+  const box=$('#next');
+  if(nx){const d=new Date(nx.start);box.className='next'+(nx.kind=='ufc'?' ufc':'');
+    box.innerHTML=`<span class="lab">${nx.state=='in'?'Nu live':'Eerstvolgende'} · ${esc(nx.comp)}</span>
+    <div><div class="t">${esc(nx.kind=='ufc'?nx.headline||nx.title:nx.title)}</div>
+    <div class="meta">${esc(fD(d))} · ${esc(fT(d))} · ${esc(chOf(nx))}</div></div>
+    <div class="big" data-cd="${esc(nx.start)}">${nx.state=='in'?'LIVE':esc(left(d-now))}</div>`;}
+  else box.innerHTML='<span class="lab">Geen wedstrijden gevonden</span>';
+  if(!list.length){$('#list').innerHTML='<div class="empty">Geen wedstrijden in deze selectie.</div>';return}
+  let last='';
+  $('#list').innerHTML=list.map(e=>{
+    const d=new Date(e.start),k=dk(d),ms=d-now;
+    const head=k!=last?`<div class="day">${esc(fD(d))}</div>`:'';last=k;
+    const soon=ms>0&&ms<36e5;
+    const espn=e.espn?.length?` · VS: ${esc(e.espn.join(', '))}`:'';
+    const pre=e.kind=='ufc'&&e.prelims&&e.prelims!=e.start?`<small>voorprog. ${esc(fT(new Date(e.prelims)))}</small>`:'<small>'+esc(e.comp)+'</small>';
+    let card='';
+    if(e.kind=='ufc'&&e.fights?.length){let sg='';card=`<details class="card"><summary>Alle ${e.fights.length} partijen: wie tegen wie</summary><table>${e.fights.map((f,i)=>{
+      const s=f.seg!=sg?`<tr class="seg"><td colspan="3">${esc(f.seg)} · ${esc(fT(new Date(f.t)))}</td></tr>`:'';sg=f.seg;
+      const nm=f.a.map(x=>`${x.win?'✓ ':''}${esc(x.n)}${x.r?` <span class="st">(${esc(x.r)})</span>`:''}`).join(' <b>vs</b> ');
+      return s+`<tr class="${i==0?'main':''}"><td>${nm}${i==0?' <span class="st">· main event</span>':''}</td><td class="w">${esc(f.w)}</td></tr>`}).join('')}</table></details>`}
+    const status=e.state=='in'?`<span style="color:var(--red)">LIVE ${esc(e.score||'')} ${esc(e.detail||'')}</span>`:e.state=='post'?`Afgelopen ${esc(e.score||'')}`:esc(left(ms));
+    return head+`<article class="ev ${e.kind}${e.state=='in'?' live':''}${soon?' soon':''}">
+      <div class="tm">${esc(fT(d))}${pre}</div>
+      <div><div class="ttl">${esc(e.kind=='ufc'?e.title:e.title)}</div>
+      <div class="info">${e.kind=='ufc'&&e.headline?'Main event: '+esc(e.headline)+' · ':''}${esc(e.venue)}${espn}</div>
+      <span class="ch">📺 ${esc(chOf(e))}</span></div>
+      <div class="cd" data-cd="${esc(e.start)}">${status}<span class="al">alarm: 24u · 1u · 5m</span></div>${card}</article>`;
+  }).join('');
+}
+function tick(){
+  const now=Date.now();
+  document.querySelectorAll('[data-cd]').forEach(n=>{const ms=new Date(n.dataset.cd)-now;if(ms>0){const t=n.firstChild;if(t&&t.nodeType==3)t.textContent=left(ms)}});
+  for(const e of events){if(e.state!='pre')continue;const ms=new Date(e.start)-now;
+    for(const [m,lab] of ALERTS){const key=e.id+':'+m;
+      if(!fired[key]&&ms<=m*6e4&&ms>(m*6e4-15*6e4)){fired[key]=1;ls.set('sw_fired',fired);notify(e,lab)}}}
+}
+function notify(e,lab){
+  const d=new Date(e.start),what=e.kind=='ufc'?`${e.title} (${e.headline})`:e.title;
+  const body=`Over ${lab}: ${fT(d)} · ${chOf(e)}`;
+  const t=$('#toast');t.textContent=`${what} · ${body}`;t.style.display='block';setTimeout(()=>t.style.display='none',12000);
+  try{if('Notification'in window&&Notification.permission=='granted')new Notification(what,{body,tag:e.id+lab})}catch{}
+  if($('#sound').checked)beep();
+}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.8);o.start();o.stop(a.currentTime+.8)}catch{}}
+function icsDate(s){return new Date(s).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')}
+const icsEsc=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+function buildICS(list){
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sportwekker//NL','CALSCALE:GREGORIAN','X-WR-CALNAME:Beşiktaş & UFC'];
+  for(const e of list.filter(x=>x.state=='pre')){
+    const dur=e.kind=='ufc'?4*36e5:2*36e5,end=new Date(new Date(e.start).getTime()+dur).toISOString();
+    const sum=e.kind=='ufc'?`🥊 ${e.title}`:`⚽ ${e.title}`;
+    let desc=`${e.comp} · Zender: ${chOf(e)}`;
+    if(e.kind=='ufc')desc+=`\nMain event: ${e.headline}\n`+e.fights.map(f=>`${fT(new Date(f.t))} ${f.a.map(x=>x.n).join(' vs ')} (${f.w})`).join('\n');
+    L.push('BEGIN:VEVENT',`UID:${e.id}@sportwekker`,`DTSTAMP:${icsDate(new Date())}`,`DTSTART:${icsDate(e.start)}`,`DTEND:${icsDate(end)}`,
+      `SUMMARY:${icsEsc(sum)}`,`LOCATION:${icsEsc(chOf(e)+(e.venue?' · '+e.venue:''))}`,`DESCRIPTION:${icsEsc(desc)}`);
+    for(const [m,lab] of ALERTS)L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(`Over ${lab}: ${sum} · ${chOf(e)}`)}`,`TRIGGER:-PT${m}M`,'END:VALARM');
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');return L.join('\r\n');
+}
+window.buildICS=()=>buildICS(events);
+$('#ics').onclick=()=>{const list=events.filter(e=>filter=='all'||e.kind==filter);
+  const url=URL.createObjectURL(new Blob([buildICS(list)],{type:'text/calendar'}));
+  const a=document.createElement('a');a.href=url;a.download='besiktas-ufc.ics';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5e3)};
+$('#notif').onclick=async()=>{
+  if(!('Notification'in window)){$('#notif').textContent='Meldingen niet ondersteund: gebruik agenda';return}
+  try{const p=await Notification.requestPermission();$('#notif').textContent=p=='granted'?'Meldingen staan aan ✓':'Meldingen geweigerd'}catch{$('#notif').textContent='Meldingen geblokkeerd: gebruik agenda'}
+  beep()};
+if('Notification'in window&&Notification.permission=='granted')$('#notif').textContent='Meldingen staan aan ✓';
+document.querySelectorAll('[data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f==filter);b.onclick=()=>{filter=b.dataset.f;ls.set('sw_f',filter);
+  document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x==b));render()}});
+$('#chs').innerHTML=Object.keys(DEF_CH).map((k,i)=>`<div><label for="ch${i}">${esc(k)}</label><input id="ch${i}" data-k="${esc(k)}" value="${esc(chans[k])}"></div>`).join('');
+$('#chs').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)return;chans[k]=ev.target.value;ls.set('sw_ch',chans);render()});
+render();refresh();
+setInterval(refresh,5*6e4);setInterval(tick,15e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();tick()}});
+}
+</script>
+</body>
+</html>
