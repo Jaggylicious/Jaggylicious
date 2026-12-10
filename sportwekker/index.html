@@ -40,6 +40,11 @@ main{padding:8px max(5vw,16px) 40px}
 .day{font:700 15px Oswald,sans-serif;color:var(--mut);margin:26px 0 8px;text-transform:capitalize}
 .ev{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 16px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ink);padding:14px 16px;margin-bottom:10px}
 .ev.ufc{border-left-color:var(--red)}
+.ev.dag{border-left-color:#0f7a3e;padding:10px 16px}.ev.dag.nl{border-left-color:#ff6a00}.ev.dag.tr{border-left-color:var(--red)}
+.ev.dag .tm{font-size:15px;padding-top:4px}.ev.dag .ttl{font-size:18px}
+.tag{display:inline-block;font:600 12px Barlow;padding:1px 7px;margin:4px 6px 0 0;border:1px solid currentColor}
+.tag.nl{color:light-dark(#c24e00,#ff9a4d)}.tag.tr{color:light-dark(#d20a11,#ff6b70)}.tag.isl{color:light-dark(#0f7a3e,#4cc27f)}
+.today{margin-top:12px;color:#fff;font-size:15px}.today b{color:#7ee2a8}
 .ev.live{box-shadow:0 0 0 2px var(--red) inset}
 .tm{font:700 28px/1 Oswald,sans-serif;white-space:nowrap}
 .tm small{display:block;font:400 13px Barlow,sans-serif;color:var(--mut);margin-top:6px}
@@ -70,13 +75,15 @@ input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border
 <body>
 <header class="hero"><div class="wrap">
   <h1>Sportwekker: Beşiktaş & UFC</h1>
-  <p class="sub">Live programma met zender. Alarm 24 uur, 1 uur en 5 minuten van tevoren.</p>
+  <p class="sub">Live programma met zender. Alarm 24 uur, 1 uur en 5 minuten van tevoren. Met Nederlandse en Turkse feestdagen en İslami günler.</p>
   <div id="next" class="next"><span class="lab">Programma laden…</span></div>
+  <div id="today" class="today"></div>
 </div></header>
 <div class="bar"><div class="wrap">
   <button data-f="all" aria-pressed="true">Alles</button>
   <button data-f="bjk" aria-pressed="false">Beşiktaş</button>
   <button data-f="ufc" aria-pressed="false">UFC</button>
+  <button data-f="dag" aria-pressed="false">Feestdagen</button>
   <span class="sp"></span>
   <button id="notif" class="red">Meldingen aanzetten</button>
   <button id="ics">Alles in agenda</button>
@@ -89,7 +96,8 @@ input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border
     <p class="info">De databron geeft vaak alleen Amerikaanse zenders. Daarom staat hier per competitie de Nederlandse zender; pas aan als het anders is.</p>
     <div class="grid" id="chs"></div>
     <h2>Herinneringen</h2>
-    <p class="info">Meldingen werken zolang deze pagina open staat (laat een tabblad openstaan). Voor alarmen die altijd afgaan, ook met je telefoon op slot: tik op <b>Alles in agenda</b>. Elke wedstrijd krijgt dan drie alarmen in je agenda (24 uur, 1 uur, 5 minuten). Doe dit opnieuw als er wedstrijden bijkomen.</p>
+    <p class="info">Meldingen werken zolang deze pagina open staat (laat een tabblad openstaan). Voor alarmen die altijd afgaan, ook met je telefoon op slot: tik op <b>Alles in agenda</b>. Elke wedstrijd krijgt dan drie alarmen in je agenda (24 uur, 1 uur, 5 minuten). Feestdagen en İslami günler komen er als hele-dag-afspraak in, met een herinnering de dag ervoor om 09:00. Doe dit opnieuw als er wedstrijden bijkomen.</p>
+    <p class="info">İslami günler worden berekend met de Umm al-Qura-kalender; voor 2026–2027 komt dat overeen met de Diyanet-takvimi. Een enkele keer kan een datum één dag afwijken door de maanwaarneming.</p>
     <label><input type="checkbox" id="sound" checked style="width:auto;min-height:0"> Geluid bij melding</label>
   </section>
 </div></main>
@@ -110,6 +118,49 @@ const fD=d=>d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'lo
 const dk=d=>d.toLocaleDateString('sv-SE');
 const ymd=d=>dk(d).replace(/-/g,'');
 function left(ms){if(ms<=0)return 'nu';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d}d ${h}u`:h?`${h}u ${String(mi).padStart(2,'0')}m`:`${mi} min`}
+
+// ---------- Feestdagen: NL, TR en İslami günler (lokaal berekend) ----------
+const pad=n=>String(n).padStart(2,'0');
+const iso=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d.getFullYear(),d.getMonth()+1,d.getDate())};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return iso(y,mo,da)}
+let HF;try{HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',timeZone:'UTC'});if(!/^\d/.test(HF.format(new Date())))throw 0}catch{try{HF=new Intl.DateTimeFormat('en-u-ca-islamic-nu-latn',{day:'numeric',month:'numeric',timeZone:'UTC'})}catch{HF=null}}
+function hijri(s){const p=HF.formatToParts(new Date(s+'T12:00:00Z'));return [+p.find(x=>x.type=='month').value,+p.find(x=>x.type=='day').value]}
+function holidays(){
+  const out=[],t=new Date(),y0=t.getFullYear(),from=addD(iso(y0,t.getMonth()+1,t.getDate()),-1),to=addD(from,400);
+  const add=(date,title,tags,note='')=>{if(date>=from&&date<=to)out.push({id:'h'+date+title,kind:'dag',allDay:true,date,start:date+'T00:00:00',title,tags,note,state:'pre',comp:'Feestdag'})};
+  for(const y of [y0,y0+1]){
+    const e=easter(y),kd=new Date(y,3,27).getDay()==0?iso(y,4,26):iso(y,4,27);
+    [[iso(y,1,1),'Nieuwjaarsdag'],[addD(e,-2),'Goede Vrijdag','geen vrije dag voor iedereen'],[e,'Eerste Paasdag'],[addD(e,1),'Tweede Paasdag'],[kd,'Koningsdag'],
+     [iso(y,5,5),'Bevrijdingsdag',y%5==0?'vrije dag (lustrumjaar)':'vrij voor overheid, niet voor iedereen'],[addD(e,39),'Hemelvaartsdag'],[addD(e,49),'Eerste Pinksterdag'],[addD(e,50),'Tweede Pinksterdag'],
+     [iso(y,12,5),'Sinterklaasavond','geen officiële vrije dag'],[iso(y,12,25),'Eerste Kerstdag'],[iso(y,12,26),'Tweede Kerstdag']].forEach(([d,n,o])=>add(d,n,['nl'],o));
+    [[iso(y,1,1),'Yılbaşı'],[iso(y,4,23),'Ulusal Egemenlik ve Çocuk Bayramı'],[iso(y,5,1),'Emek ve Dayanışma Günü (1 Mayıs)'],[iso(y,5,19),"Atatürk'ü Anma, Gençlik ve Spor Bayramı"],
+     [iso(y,7,15),'Demokrasi ve Millî Birlik Günü'],[iso(y,8,30),'Zafer Bayramı'],[iso(y,10,28),'Cumhuriyet Bayramı Arifesi','yarım gün tatil'],[iso(y,10,29),'Cumhuriyet Bayramı'],[iso(y,11,10),'Atatürk Anma Günü','saat 09.05 saygı duruşu, geen vrije dag']].forEach(([d,n,o])=>add(d,n,['tr'],o));
+  }
+  if(HF){
+    let firstFri=null;
+    for(let d=addD(from,-40);d<=to;d=addD(d,1)){
+      const [m,dd]=hijri(d),wd=new Date(d+'T12:00:00').getDay();
+      const A=(n,tags,o)=>add(d,n,tags,o);
+      if(m==1&&dd==1)A('Hicri Yılbaşı',['isl'],'Islamitisch nieuwjaar');
+      if(m==1&&dd==10)A('Aşure Günü',['isl']);
+      if(m==3&&dd==11)A('Mevlid Kandili',['isl'],'kandil: vanavond na zonsondergang');
+      if(m==7&&dd==1){A('Üç Ayların Başlangıcı',['isl'],'begin van Recep, Şaban en Ramazan');firstFri=null}
+      if(m==7&&wd==5&&!firstFri){firstFri=d;add(addD(d,-1),'Regaip Kandili',['isl'],'kandil: donderdagavond')}
+      if(m==7&&dd==26)A('Miraç Kandili',['isl'],'kandil: vanavond na zonsondergang');
+      if(m==8&&dd==14)A('Berat Kandili',['isl'],'kandil: vanavond na zonsondergang');
+      if(m==9&&dd==1){A('Ramazan başlangıcı (ilk oruç)',['isl'],'eerste vastendag');add(addD(d,-1),'İlk teravih & ilk sahur',['isl'],'vanavond eerste teravih, vannacht eerste sahur')}
+      if(m==9&&dd==26)A('Kadir Gecesi',['isl'],'vanavond na zonsondergang');
+      if(m==10&&dd==1){add(addD(d,-1),'Ramazan Bayramı Arifesi',['isl','tr'],'yarım gün tatil in Turkije');[1,2,3].forEach(i=>add(addD(d,i-1),`Ramazan Bayramı ${i}. Gün`,['isl','tr'],'officiële vrije dag in Turkije'))}
+      if(m==12&&dd==9)A('Kurban Bayramı Arifesi',['isl','tr'],'yarım gün tatil in Turkije');
+      if(m==12&&dd==10)[1,2,3,4].forEach(i=>add(addD(d,i-1),`Kurban Bayramı ${i}. Gün`,['isl','tr'],'officiële vrije dag in Turkije'));
+    }
+  }
+  return out;
+}
+let HOL=[];try{HOL=holidays()}catch(e){console.warn(e)}
+const all=()=>[...events,...HOL].sort((a,b)=>new Date(a.start)-new Date(b.start)||(a.kind=='dag'?-1:1));
+const TAGN={nl:'🇳🇱 Nederland',tr:'🇹🇷 Türkiye',isl:'☪ İslami gün'};
 
 async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
 async function loadSoccer(){
@@ -157,8 +208,11 @@ async function refresh(){
 }
 const chOf=e=>chans[e.comp]||'Zender onbekend';
 function render(){
-  const list=events.filter(e=>filter=='all'||e.kind==filter);
-  const now=Date.now(),nx=list.find(e=>e.state=='in')||list.find(e=>new Date(e.start)>now);
+  const list=all().filter(e=>filter=='all'||e.kind==filter);
+  const now=Date.now(),sp=(filter=='dag'?all():list).filter(e=>e.kind!='dag'),nx=sp.find(e=>e.state=='in')||sp.find(e=>new Date(e.start)>now);
+  const td=new Date(),tk=iso(td.getFullYear(),td.getMonth()+1,td.getDate()),tm=addD(tk,1);
+  const hs=HOL.filter(h=>h.date==tk||h.date==tm);
+  $('#today').innerHTML=hs.map(h=>`${h.date==tk?'Vandaag':'Morgen'}: <b>${esc(h.title)}</b>${h.note?' · '+esc(h.note):''}`).join('<br>');
   const box=$('#next');
   if(nx){const d=new Date(nx.start);box.className='next'+(nx.kind=='ufc'?' ufc':'');
     box.innerHTML=`<span class="lab">${nx.state=='in'?'Nu live':'Eerstvolgende'} · ${esc(nx.comp)}</span>
@@ -170,6 +224,9 @@ function render(){
   let last='';
   $('#list').innerHTML=list.map(e=>{
     const d=new Date(e.start),k=dk(d),ms=d-now;
+    if(e.kind=='dag'){const head=k!=last?`<div class="day">${esc(fD(d))}</div>`:'';last=k;
+      return head+`<article class="ev dag ${esc(e.tags[0])}"><div class="tm">hele dag</div><div><div class="ttl">${esc(e.title)}</div>
+      <div>${e.tags.map(t=>`<span class="tag ${esc(t)}">${esc(TAGN[t])}</span>`).join('')}${e.note?`<span class="info">${esc(e.note)}</span>`:''}</div></div></article>`}
     const head=k!=last?`<div class="day">${esc(fD(d))}</div>`:'';last=k;
     const soon=ms>0&&ms<36e5;
     const espn=e.espn?.length?` · VS: ${esc(e.espn.join(', '))}`:'';
@@ -191,13 +248,15 @@ function render(){
 function tick(){
   const now=Date.now();
   document.querySelectorAll('[data-cd]').forEach(n=>{const ms=new Date(n.dataset.cd)-now;if(ms>0){const t=n.firstChild;if(t&&t.nodeType==3)t.textContent=left(ms)}});
+  for(const h of HOL){const ms=new Date(h.start)-now,key=h.id+':d';
+    if(!fired[key]&&ms<=15*36e5&&ms>0){fired[key]=1;ls.set('sw_fired',fired);notify(h,'morgen')}}
   for(const e of events){if(e.state!='pre')continue;const ms=new Date(e.start)-now;
     for(const [m,lab] of ALERTS){const key=e.id+':'+m;
       if(!fired[key]&&ms<=m*6e4&&ms>(m*6e4-15*6e4)){fired[key]=1;ls.set('sw_fired',fired);notify(e,lab)}}}
 }
 function notify(e,lab){
   const d=new Date(e.start),what=e.kind=='ufc'?`${e.title} (${e.headline})`:e.title;
-  const body=`Over ${lab}: ${fT(d)} · ${chOf(e)}`;
+  const body=e.kind=='dag'?`Morgen: ${e.tags.map(t=>TAGN[t]).join(' · ')}${e.note?' · '+e.note:''}`:`Over ${lab}: ${fT(d)} · ${chOf(e)}`;
   const t=$('#toast');t.textContent=`${what} · ${body}`;t.style.display='block';setTimeout(()=>t.style.display='none',12000);
   try{if('Notification'in window&&Notification.permission=='granted')new Notification(what,{body,tag:e.id+lab})}catch{}
   if($('#sound').checked)beep();
@@ -206,8 +265,12 @@ function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)
 function icsDate(s){return new Date(s).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')}
 const icsEsc=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 function buildICS(list){
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sportwekker//NL','CALSCALE:GREGORIAN','X-WR-CALNAME:Beşiktaş & UFC'];
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sportwekker//NL','CALSCALE:GREGORIAN','X-WR-CALNAME:Beşiktaş · UFC · Feestdagen'];
   for(const e of list.filter(x=>x.state=='pre')){
+    if(e.kind=='dag'){const s=e.date.replace(/-/g,''),en=addD(e.date,1).replace(/-/g,''),tg=e.tags.map(t=>TAGN[t]).join(' · ');
+      L.push('BEGIN:VEVENT',`UID:${e.date}-${icsEsc(e.title).replace(/[^A-Za-z0-9]/g,'')}@sportwekker`,`DTSTAMP:${icsDate(new Date())}`,`DTSTART;VALUE=DATE:${s}`,`DTEND;VALUE=DATE:${en}`,
+        `SUMMARY:${icsEsc((e.tags.includes('isl')?'☪ ':e.tags[0]=='nl'?'🇳🇱 ':'🇹🇷 ')+e.title)}`,`DESCRIPTION:${icsEsc(tg+(e.note?'\n'+e.note:''))}`,'TRANSP:TRANSPARENT',
+        'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc('Morgen: '+e.title)}`,'TRIGGER:-PT15H','END:VALARM','END:VEVENT');continue}
     const dur=e.kind=='ufc'?4*36e5:2*36e5,end=new Date(new Date(e.start).getTime()+dur).toISOString();
     const sum=e.kind=='ufc'?`🥊 ${e.title}`:`⚽ ${e.title}`;
     let desc=`${e.comp} · Zender: ${chOf(e)}`;
@@ -219,8 +282,8 @@ function buildICS(list){
   }
   L.push('END:VCALENDAR');return L.join('\r\n');
 }
-window.buildICS=()=>buildICS(events);
-$('#ics').onclick=()=>{const list=events.filter(e=>filter=='all'||e.kind==filter);
+window.buildICS=()=>buildICS(all());
+$('#ics').onclick=()=>{const list=all().filter(e=>filter=='all'||e.kind==filter);
   const url=URL.createObjectURL(new Blob([buildICS(list)],{type:'text/calendar'}));
   const a=document.createElement('a');a.href=url;a.download='besiktas-ufc.ics';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),5e3)};
