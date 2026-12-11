@@ -75,6 +75,19 @@ tr.main td{font-weight:600}
 label{font-size:14px;color:var(--mut);display:block}
 input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--red);color:#fff;padding:14px 18px;max-width:92vw;font-weight:600;box-shadow:0 8px 30px #0006;display:none;z-index:9}
+.pray{background:#101b14;color:#fff;padding:18px max(5vw,16px) 20px;border-top:1px solid #23362a}
+.pray h2{margin:0;font-size:22px}.pray .ph{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.pray .nx{color:#9fe3b9;font:500 17px Oswald,sans-serif}
+.pt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 8px}
+.pt div{background:#172a1e;border:1px solid #23402d;padding:8px 10px}
+.pt b{display:block;font:700 22px Oswald,sans-serif;font-variant-numeric:tabular-nums}.pt span{font-size:13px;color:#b9d6c3}
+.pt .on{background:#1f7a46;border-color:#3fbf76}.pt .past{opacity:.55}
+.pray summary{cursor:pointer;color:#b9d6c3;font-size:14px;min-height:32px}
+.pray .row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}.pray .row>div{flex:1 1 160px}
+.pray label{color:#b9d6c3}.pray input[type=text]{background:#0b140f;color:#fff;border-color:#2c4a37}
+.pray button{border-color:#fff;color:#fff}.pray .ck{display:flex;gap:8px;align-items:center;font-size:14px;color:#dfeee5;margin:4px 0}.pray .ck input{width:auto;min-height:0}
+.goals{list-style:none;padding:0;margin:.4em 0}.goals li{padding:3px 0}
+@media(max-width:600px){.pt{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .empty{padding:30px;text-align:center;color:var(--mut)}
 @media(max-width:600px){.ev>summary{grid-template-columns:70px minmax(0,1fr)}.more{padding:4px 16px 16px}.cd{grid-column:2;text-align:left}.tm{font-size:24px}.next{grid-template-columns:1fr}.big{text-align:left}}
 @media(prefers-reduced-motion:no-preference){.ev.soon .cd{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{color:var(--red)}}}
@@ -87,6 +100,17 @@ input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border
   <div id="next" class="next"><span class="lab">Programma laden…</span></div>
   <div id="today" class="today"></div>
 </div></header>
+<section class="pray" id="pray"><div class="wrap">
+  <div class="ph"><h2 id="pTitle">Namaz vakitleri</h2><span class="nx" id="pNext">laden…</span></div>
+  <div class="pt" id="pTimes"></div>
+  <details><summary>Stad en meldingen voor gebedstijden</summary>
+    <div class="row"><div><label for="pCity">Stad</label><input type="text" id="pCity"></div><div><label for="pCountry">Land</label><input type="text" id="pCountry"></div>
+    <button id="pSave">Opslaan</button><button id="pGeo">Gebruik mijn locatie</button></div>
+    <label class="ck"><input type="checkbox" id="pAll"> Melding bij elk gebed (ezan-tijd)</label>
+    <label class="ck"><input type="checkbox" id="pRam" checked> Ramazan: melding 15 min voor imsak, 10 min voor iftar en bij iftar</label>
+    <p class="st" style="color:#b9d6c3">Tijden volgens de Diyanet-rekenmethode (Aladhan). Meldingen werken zolang de app open staat.</p>
+  </details>
+</div></section>
 <div class="bar"><div class="wrap">
   <button data-f="all" aria-pressed="true">Alles</button>
   <button data-f="bjk" aria-pressed="false">Beşiktaş</button>
@@ -124,6 +148,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let chans=Object.assign({},DEF_CH,ls.get('sw_ch',{}));
 let fired=ls.get('sw_fired',{}), filter=ls.get('sw_f','all'), events=ls.get('sw_cache',[]);
 function left(ms){if(ms<=0)return 'nu';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d}d ${h}u`:h?`${h}u ${String(mi).padStart(2,'0')}m`:`${mi} min`}
+let live=ls.get('sw_live',{});
 let HOL=[];try{HOL=SW.holidays()}catch(e){console.warn(e)}
 const all=()=>sortEv([...events,...HOL]);
 async function refresh(){
@@ -176,6 +201,9 @@ function render(){
       const isHome=/^(Besiktas|Beşiktaş|Netherlands|Türkiye|Turkey)$/.test(e.home||'');
       more=`<p>${esc(who)} speelt ${isHome?'thuis':'uit'} tegen <b>${esc(isHome?e.away:e.home)}</b> in de ${esc(e.comp)}.</p><dl>${rows.map(([x,y])=>`<dt>${esc(x)}</dt><dd>${esc(y)}</dd>`).join('')}</dl>`;
     }
+    const lv=live[e.id];
+    if(lv?.plays?.length)more+=`<p><b>Doelpunten en rode kaarten</b></p><ul class="goals">${lv.plays.map(g=>`<li>${g.k=='goal'?'⚽':'🟥'} ${esc(g.min)} ${esc(g.who)}${g.pen?' (pen.)':''}${g.og?' (e.d.)':''} · ${esc(g.team)}</li>`).join('')}</ul>`;
+    if(lv?.results?.length)more+=`<p><b>Uitslagen</b></p><ul class="goals">${lv.results.map(x=>`<li>🥊 ${esc(x.w)} wint van ${esc(x.l)}${x.how?' · '+esc(x.how):''}${x.r?' · ronde '+esc(x.r):''}</li>`).join('')}</ul>`;
     if(e.link&&/^https:\/\//.test(e.link))more+=`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Wedstrijdpagina met opstellingen en statistieken ↗</a></p>`;
     return head+`<details class="ev ${e.kind} ${esc(e.land||'')}${e.state=='in'?' live':''}${soon?' soon':''}" data-id="${esc(e.id)}"${op}><summary>
       <div class="tm">${esc(fT(d))}${pre}</div>
@@ -194,12 +222,16 @@ function tick(){
     for(const [m,lab] of ALERTS){const key=e.id+':'+m;
       if(!fired[key]&&ms<=m*6e4&&ms>(m*6e4-15*6e4)){fired[key]=1;ls.set('sw_fired',fired);notify(e,lab)}}}
 }
+function showToast(){const t=$('#toast'),m=push.q.shift();if(!m){t.style.display='none';push.busy=false;return}push.busy=true;t.textContent=m;t.style.display='block';setTimeout(showToast,push.q.length?4000:10000)}
+function push(what,body,tag){
+  console.debug('melding',what,body);(push.q||(push.q=[])).push(`${what} · ${body}`);if(!push.busy)showToast();
+  try{if('Notification'in window&&Notification.permission=='granted')new Notification(what,{body,tag})}catch{}
+  if($('#sound').checked)beep();
+}
 function notify(e,lab){
   const d=new Date(e.start),what=e.kind=='ufc'?`${e.title} (${e.headline})`:e.title;
   const body=e.kind=='dag'?`Morgen: ${e.tags.map(t=>TAGN[t]).join(' · ')}${e.note?' · '+e.note:''}`:`Over ${lab}: ${fT(d)} · ${chOf(e)}`;
-  const t=$('#toast');t.textContent=`${what} · ${body}`;t.style.display='block';setTimeout(()=>t.style.display='none',12000);
-  try{if('Notification'in window&&Notification.permission=='granted')new Notification(what,{body,tag:e.id+lab})}catch{}
-  if($('#sound').checked)beep();
+  push(what,body,e.id+lab);
 }
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.8);o.start();o.stop(a.currentTime+.8)}catch{}}
 const buildICS=list=>SW.buildICS(list,chOf);
@@ -218,7 +250,72 @@ document.querySelectorAll('[data-f]').forEach(b=>{b.setAttribute('aria-pressed',
 $('#chs').innerHTML=Object.keys(DEF_CH).map((k,i)=>`<div><label for="ch${i}">${esc(k)}</label><input id="ch${i}" data-k="${esc(k)}" value="${esc(chans[k])}"></div>`).join('');
 $('#chs').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)return;chans[k]=ev.target.value;ls.set('sw_ch',chans);render()});
 $('#copy').onclick=async()=>{const i=$('#suburl');try{await navigator.clipboard.writeText(i.value);$('#copy').textContent='Gekopieerd ✓'}catch{i.select();$('#copy').textContent='Selecteer en kopieer'}};
-render();refresh();
+// ---------- Live meldingen ----------
+async function liveTick(){
+  const now=Date.now();
+  const cand=events.filter(e=>{const t0=new Date(e.prelims||e.start).getTime(),t=new Date(e.start).getTime();
+    return e.state=='in'||(e.state!='post'&&now>t0-10*6e4&&now<t+(e.kind=='ufc'?5:3)*36e5)});
+  if(!cand.length)return;
+  let changed=false;
+  for(const e of cand){let r;try{r=await SW.loadLive(e)}catch{continue}if(!r)continue;
+    const old=live[e.id],nm=e.kind=='ufc'?e.title:e.title;
+    if(old){
+      if(old.state=='pre'&&r.state=='in')push(e.kind=='ufc'?`🥊 ${nm} is begonnen`:`⏱ Aftrap: ${nm}`,chOf(e),e.id+'ko');
+      if(e.kind=='ufc'){const seen=new Set((old.results||[]).map(x=>x.id));
+        for(const x of r.results)if(!seen.has(x.id))push(`🥊 ${x.w} wint van ${x.l}`,`${x.how||'uitslag'}${x.r?' · ronde '+x.r:''} · ${nm}`,e.id+x.id)}
+      else{for(const g of r.plays.slice((old.plays||[]).length))
+        push(g.k=='goal'?`⚽ GOAL! ${g.team}`:`🟥 Rode kaart · ${g.team}`,`${g.who} ${g.min}${g.pen?' (pen.)':''}${g.og?' (eigen doelpunt)':''} · ${nm} ${r.score}`,e.id+g.min+g.k);}
+      if(old.state!='post'&&r.state=='post')push(e.kind=='ufc'?`🥊 ${nm} afgelopen`:`🏁 Eindstand: ${nm} ${r.score}`,e.kind=='ufc'&&r.results.length?`Main event: ${r.results[r.results.length-1].w} wint`:'',e.id+'ft');
+    }
+    live[e.id]=r;e.state=r.state;if(r.score){e.score=r.score;e.detail=r.detail}changed=true;
+  }
+  if(changed){ls.set('sw_live',live);render()}
+}
+// ---------- Gebedstijden ----------
+const PN=[['Fajr','İmsak'],['Sunrise','Güneş'],['Dhuhr','Öğle'],['Asr','İkindi'],['Maghrib','Akşam'],['Isha','Yatsı']];
+let pc=Object.assign({city:'Amsterdam',country:'Netherlands',lat:null,lon:null,all:false,ram:true},ls.get('sw_pray',{}));
+let pDays={};
+const todayIso=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth()+1,d.getDate())};
+async function loadPray(){
+  const d=new Date(),out={};
+  for(const k of [0,1]){const m=new Date(d.getFullYear(),d.getMonth()+k,1),y=m.getFullYear(),mo=m.getMonth()+1;
+    const key=`sw_p_${pc.lat?pc.lat.toFixed(2)+','+pc.lon.toFixed(2):pc.city+','+pc.country}_${y}_${mo}`;
+    let data=ls.get(key,null);
+    if(!data){try{const u=pc.lat?`https://api.aladhan.com/v1/calendar/${y}/${mo}?latitude=${pc.lat}&longitude=${pc.lon}&method=13`:`https://api.aladhan.com/v1/calendarByCity/${y}/${mo}?city=${encodeURIComponent(pc.city)}&country=${encodeURIComponent(pc.country)}&method=13`;
+      const r=await fetch(u);const jd=await r.json();if(jd.code!=200)throw 0;data=jd.data.map(x=>{const [dd,mm,yy]=x.date.gregorian.date.split('-');return [`${yy}-${mm}-${dd}`,PN.map(([k])=>x.timings[k].slice(0,5))]});ls.set(key,data)}catch{continue}}
+    for(const [dt,t] of data)out[dt]=t;}
+  pDays=out;renderPray();
+}
+function prayList(){const t=todayIso(),tm=addD(t,1),L=[];
+  for(const dt of [t,tm])(pDays[dt]||[]).forEach((hm,i)=>L.push({i,dt,at:new Date(`${dt}T${hm}:00`),hm}));return L}
+function renderPray(){
+  const t=todayIso(),[hm,hd]=SW.hijriMD(t),ram=hm==9;
+  $('#pTitle').textContent=`Namaz vakitleri · ${pc.lat?'mijn locatie':pc.city}`;
+  const L=prayList(),now=Date.now(),nx=L.find(x=>x.at>now);
+  const lab=i=>ram&&i==0?'İmsak · sahur':ram&&i==4?'Akşam · iftar':PN[i][1];
+  $('#pTimes').innerHTML=(pDays[t]||[]).map((h,i)=>{const at=new Date(`${t}T${h}:00`);return `<div class="${nx&&nx.dt==t&&nx.i==i?'on':at<now?'past':''}"><span>${esc(lab(i))}</span><b>${esc(h)}</b></div>`}).join('')||'<div><span>Gebedstijden niet beschikbaar</span></div>';
+  $('#pNext').textContent=nx?`${ram&&nx.i==4?'İftar':lab(nx.i)} over ${left(nx.at-now)}${ram?` · Ramazan dag ${hd}`:''}`:'';
+}
+function prayTick(){
+  const L=prayList(),now=Date.now(),t=todayIso(),[hm]=SW.hijriMD(t),ram=hm==9;
+  for(const x of L){const ms=x.at-now;
+    const fire=(key,cond,title,body)=>{if(cond&&!fired[key]){fired[key]=1;ls.set('sw_fired',fired);push(title,body,key)}};
+    if(pc.all&&x.i!=1)fire(`p${x.dt}${x.i}`,ms<=0&&ms>-10*6e4,`🕌 ${PN[x.i][1]} vakti`,`${x.hm} · ${pc.lat?'mijn locatie':pc.city}`);
+    if(pc.ram&&ram){
+      if(x.i==0)fire(`r${x.dt}im`,ms<=15*6e4&&ms>0,'🌙 Nog 15 minuten tot imsak',`Sahur eindigt om ${x.hm}`);
+      if(x.i==4){fire(`r${x.dt}if10`,ms<=10*6e4&&ms>0,'🌅 Nog 10 minuten tot iftar',`İftar om ${x.hm}`);fire(`r${x.dt}if`,ms<=0&&ms>-10*6e4,'🌅 İftar vakti!','Hayırlı iftarlar')}}
+  }
+  renderPray();
+}
+$('#pCity').value=pc.city;$('#pCountry').value=pc.country;$('#pAll').checked=pc.all;$('#pRam').checked=pc.ram;
+const savePc=()=>ls.set('sw_pray',pc);
+$('#pSave').onclick=()=>{pc.city=$('#pCity').value.trim()||'Amsterdam';pc.country=$('#pCountry').value.trim()||'Netherlands';pc.lat=pc.lon=null;savePc();loadPray()};
+$('#pGeo').onclick=()=>{if(!navigator.geolocation){$('#pGeo').textContent='Locatie niet beschikbaar';return}
+  navigator.geolocation.getCurrentPosition(p=>{pc.lat=p.coords.latitude;pc.lon=p.coords.longitude;savePc();$('#pGeo').textContent='Locatie gebruikt ✓';loadPray()},()=>{$('#pGeo').textContent='Locatie geweigerd'})};
+$('#pAll').onchange=()=>{pc.all=$('#pAll').checked;savePc()};$('#pRam').onchange=()=>{pc.ram=$('#pRam').checked;savePc()};
+loadPray();setInterval(prayTick,20e3);setInterval(()=>{if(todayIso()!=loadPray.d){loadPray.d=todayIso();loadPray()}},36e5);
+setInterval(liveTick,30e3);
+render();refresh().then(liveTick);
 setInterval(refresh,5*6e4);setInterval(tick,15e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();tick()}});
 }

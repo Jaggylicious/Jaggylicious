@@ -100,7 +100,7 @@ async function loadSoccer(){
       const c=e.competitions?.[0];if(!c||seen.has(e.id))continue;seen.add(e.id);
       const h=c.competitors.find(x=>x.homeAway=='home'),a=c.competitors.find(x=>x.homeAway=='away');
       const bc=[...new Set((c.broadcasts||[]).map(b=>b.media?.shortName||b.names?.join(', ')).filter(Boolean))];
-      out.push({id:'s'+e.id,kind:T.kind,land:T.land||'',comp:name,ch:T.ch||name,start:e.date,title:`${h?.team?.displayName} – ${a?.team?.displayName}`,
+      out.push({id:'s'+e.id,eid:e.id,lg,kind:T.kind,land:T.land||'',comp:name,ch:T.ch||name,start:e.date,title:`${h?.team?.displayName} – ${a?.team?.displayName}`,
         venue:c.venue?.fullName||'',state:c.status?.type?.state||'pre',detail:c.status?.type?.shortDetail||'',
         link:(e.links||[]).find(l=>(l.rel||[]).includes('summary'))?.href||(e.links||[])[0]?.href||'',home:h?.team?.displayName||'',away:a?.team?.displayName||'',
         score:c.status?.type?.state!='pre'?`${h?.score?.displayValue??h?.score??''}–${a?.score?.displayValue??a?.score??''}`:'',espn:bc});
@@ -119,10 +119,28 @@ async function loadUfc(){
       st:c.status?.type?.shortDetail||''})).reverse();
     const bc=[...new Set(cs.flatMap(c=>(c.broadcasts||[]).flatMap(b=>b.names||[])))];
     const live=cs.some(c=>c.status?.type?.state=='in'),done=cs.every(c=>c.status?.type?.state=='post');
-    return {id:'u'+e.id,kind:'ufc',comp:'UFC',ch:'UFC',start:mainStart,prelims:e.date,title:e.name,
+    return {id:'u'+e.id,eid:e.id,kind:'ufc',comp:'UFC',ch:'UFC',start:mainStart,prelims:e.date,title:e.name,
       headline:main?(main.competitors||[]).map(x=>x.athlete?.displayName).join(' vs '):'',
       venue:e.competitions?.[0]?.venue?.fullName||'',state:live?'in':done?'post':'pre',fights,espn:bc};
   });
+}
+// Live: stand, doelpunten, kaarten (voetbal) en uitslagen per partij (UFC)
+async function loadLive(e){
+  const day=ymd(new Date(e.start)),prev=ymd(new Date(new Date(e.start).getTime()-864e5));
+  if(e.kind=='ufc'){
+    const d=await j(`${API}mma/ufc/scoreboard?dates=${prev}-${day}`);const ev=(d.events||[]).find(x=>x.id==e.eid);if(!ev)return null;
+    const cs=ev.competitions||[];
+    return {state:cs.some(c=>c.status?.type?.state=='in')?'in':cs.every(c=>c.status?.type?.state=='post')?'post':'pre',
+      results:cs.filter(c=>c.status?.type?.completed).map(c=>{const w=(c.competitors||[]).find(x=>x.winner),l=(c.competitors||[]).find(x=>!x.winner);
+        const how=(c.details||[]).map(x=>x.type?.text||'').find(t=>/KO|TKO|Submission|Decision|DQ|Draw|No Contest/i.test(t))||'';
+        return {id:c.id,w:w?.athlete?.displayName||'',l:l?.athlete?.displayName||'',how:how.replace(/^Unofficial Winner /,''),r:c.status?.period||''}})};
+  }
+  const d=await j(`${API}soccer/${e.lg}/scoreboard?dates=${day}`);const ev=(d.events||[]).find(x=>x.id==e.eid);if(!ev)return null;
+  const c=ev.competitions[0],tm={};for(const x of c.competitors)tm[x.team.id]=x.team.displayName;
+  const h=c.competitors.find(x=>x.homeAway=='home'),a=c.competitors.find(x=>x.homeAway=='away');
+  return {state:c.status?.type?.state,detail:c.status?.type?.shortDetail||'',score:`${h.score}–${a.score}`,
+    plays:(c.details||[]).filter(g=>g.scoringPlay||g.redCard).map(g=>({k:g.scoringPlay?'goal':'rood',min:g.clock?.displayValue||'',team:tm[g.team?.id]||'',
+      who:(g.athletesInvolved||[]).map(x=>x.displayName).join(', '),pen:!!g.penaltyKick,og:!!g.ownGoal}))};
 }
 async function loadSports(){
   const [s,u]=await Promise.allSettled([loadSoccer(),loadUfc()]);
@@ -150,5 +168,5 @@ function buildICS(list,chOf=e=>DEF_CH[e.ch]||'Zender onbekend'){
   }
   L.push('END:VCALENDAR');return L.join('\r\n');
 }
-G.SW={infoOf,hijriLabel,fTR,API,TEAMS,DEF_CH,ALERTS,TAGN,fT,fD,dk,ymd,iso,addD,holidays,loadSports,sortEv,buildICS,emo};
+G.SW={loadLive,hijriMD:s=>HF?hijri(s):[0,0],infoOf,hijriLabel,fTR,API,TEAMS,DEF_CH,ALERTS,TAGN,fT,fD,dk,ymd,iso,addD,holidays,loadSports,sortEv,buildICS,emo};
 })(typeof window!='undefined'?window:globalThis);
