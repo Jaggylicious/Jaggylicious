@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
-<title>Sportwekker BJK & UFC</title>
+<title>Sportwekker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -38,9 +38,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .st{font-size:13px;color:var(--mut)}
 main{padding:8px max(5vw,16px) 40px}
 .day{font:700 15px Oswald,sans-serif;color:var(--mut);margin:26px 0 8px;text-transform:capitalize}
-.ev{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 16px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ink);padding:14px 16px;margin-bottom:10px}
-.ev.ufc{border-left-color:var(--red)}
-.ev.dag{border-left-color:#0f7a3e;padding:10px 16px}.ev.dag.nl{border-left-color:#ff6a00}.ev.dag.tr{border-left-color:var(--red)}
+.ev{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ink);margin-bottom:10px}
+.ev>summary{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 16px;padding:14px 16px;list-style:none;cursor:pointer;font-weight:400;min-height:0}
+.ev>summary::-webkit-details-marker{display:none}
+.ev>summary:hover{background:light-dark(#fafaf8,#1b1b1e)}
+.more-h{font-size:13px;color:var(--mut);margin-top:6px;display:block}.more-h::after{content:' ▾'}.ev[open] .more-h::after{content:' ▴'}
+.more{padding:4px 16px 16px 118px;border-top:1px dashed var(--line);font-size:15px;line-height:1.6}
+.more p{margin:.6em 0;max-width:68ch}.more dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:.6em 0}.more dt{color:var(--mut)}.more dd{margin:0}
+.more a{color:inherit;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.ev[open] .more{animation:o .2s ease-out}@keyframes o{from{opacity:0;transform:translateY(-4px)}}}
+.ev.ufc{border-left-color:var(--red)}.ev.land.nl{border-left-color:#ff6a00}.ev.land.tr{border-left-color:#e30a17}
+.ev.land.nl .ch{background:#ff6a00;color:#111}.ev.land.tr .ch{background:#e30a17;color:#fff}
+.sub2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.sub2 input{flex:1 1 260px;font-size:14px}
+.ev.dag{border-left-color:#0f7a3e}.ev.dag>summary{padding:10px 16px}.ev.dag.nl{border-left-color:#ff6a00}.ev.dag.tr{border-left-color:var(--red)}
 .ev.dag .tm{font-size:15px;padding-top:4px}.ev.dag .ttl{font-size:18px}
 .tag{display:inline-block;font:600 12px Barlow;padding:1px 7px;margin:4px 6px 0 0;border:1px solid currentColor}
 .tag.nl{color:light-dark(#c24e00,#ff9a4d)}.tag.tr{color:light-dark(#d20a11,#ff6b70)}.tag.isl{color:light-dark(#0f7a3e,#4cc27f)}
@@ -54,8 +64,6 @@ main{padding:8px max(5vw,16px) 40px}
 .ev.ufc .ch{background:var(--red);color:#fff}
 .cd{text-align:right;font:500 18px Oswald,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cd .al{display:block;font:400 13px Barlow,sans-serif;color:var(--mut)}
-details.card{grid-column:1/-1;margin-top:6px}
-summary{cursor:pointer;font-weight:600;min-height:32px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
 td.w{color:var(--mut);white-space:nowrap}
@@ -68,13 +76,13 @@ label{font-size:14px;color:var(--mut);display:block}
 input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--red);color:#fff;padding:14px 18px;max-width:92vw;font-weight:600;box-shadow:0 8px 30px #0006;display:none;z-index:9}
 .empty{padding:30px;text-align:center;color:var(--mut)}
-@media(max-width:600px){.ev{grid-template-columns:70px minmax(0,1fr)}.cd{grid-column:2;text-align:left}.tm{font-size:24px}.next{grid-template-columns:1fr}.big{text-align:left}}
+@media(max-width:600px){.ev>summary{grid-template-columns:70px minmax(0,1fr)}.more{padding:4px 16px 16px}.cd{grid-column:2;text-align:left}.tm{font-size:24px}.next{grid-template-columns:1fr}.big{text-align:left}}
 @media(prefers-reduced-motion:no-preference){.ev.soon .cd{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{color:var(--red)}}}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <h1>Sportwekker: Beşiktaş & UFC</h1>
+  <h1>Sportwekker: Beşiktaş, Oranje, Türkiye & UFC</h1>
   <p class="sub">Live programma met zender. Alarm 24 uur, 1 uur en 5 minuten van tevoren. Met Nederlandse en Turkse feestdagen en İslami günler.</p>
   <div id="next" class="next"><span class="lab">Programma laden…</span></div>
   <div id="today" class="today"></div>
@@ -82,6 +90,7 @@ input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border
 <div class="bar"><div class="wrap">
   <button data-f="all" aria-pressed="true">Alles</button>
   <button data-f="bjk" aria-pressed="false">Beşiktaş</button>
+  <button data-f="land" aria-pressed="false">Oranje & Türkiye</button>
   <button data-f="ufc" aria-pressed="false">UFC</button>
   <button data-f="dag" aria-pressed="false">Feestdagen</button>
   <span class="sp"></span>
@@ -95,6 +104,9 @@ input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border
     <h2>Zenders in Nederland</h2>
     <p class="info">De databron geeft vaak alleen Amerikaanse zenders. Daarom staat hier per competitie de Nederlandse zender; pas aan als het anders is.</p>
     <div class="grid" id="chs"></div>
+    <h2>Agenda die zichzelf bijwerkt</h2>
+    <p class="info">Abonneer je één keer op deze agenda. Hij wordt elk uur opnieuw opgebouwd met het nieuwste programma (wedstrijden, UFC, feestdagen), inclusief alarmen 24 uur, 1 uur en 5 minuten van tevoren. iPhone: Instellingen › Agenda › Accounts › Voeg account toe › Andere › Voeg agenda-abonnement toe. Google Agenda (computer): Andere agenda's › + › Via URL.</p>
+    <div class="sub2"><input id="suburl" readonly value="https://raw.githubusercontent.com/Jaggylicious/Jaggylicious/ccr-cfb180e1-xbpu17/sportwekker/sportwekker.ics" aria-label="Agenda-adres"><button id="copy">Kopieer adres</button><a class="btn" id="webcal" href="webcal://raw.githubusercontent.com/Jaggylicious/Jaggylicious/ccr-cfb180e1-xbpu17/sportwekker/sportwekker.ics" style="display:inline-flex;align-items:center;text-decoration:none">Abonneer (iPhone/Mac)</a></div>
     <h2>Herinneringen</h2>
     <p class="info">Meldingen werken zolang deze pagina open staat (laat een tabblad openstaan). Voor alarmen die altijd afgaan, ook met je telefoon op slot: tik op <b>Alles in agenda</b>. Elke wedstrijd krijgt dan drie alarmen in je agenda (24 uur, 1 uur, 5 minuten). Feestdagen en İslami günler komen er als hele-dag-afspraak in, met een herinnering de dag ervoor om 09:00. Doe dit opnieuw als er wedstrijden bijkomen.</p>
     <p class="info">İslami günler worden berekend met de Umm al-Qura-kalender; voor 2026–2027 komt dat overeen met de Diyanet-takvimi. Een enkele keer kan een datum één dag afwijken door de maanwaarneming.</p>
@@ -102,111 +114,26 @@ input,select{font:16px Barlow;width:100%;min-height:44px;padding:6px 10px;border
   </section>
 </div></main>
 <div class="toast" id="toast" role="status"></div>
+<script src="core.js"></script>
 <script>
 {
-const BJK=1895, API='https://site.api.espn.com/apis/site/v2/sports/';
-const SOCCER=[['tur.1','Süper Lig'],['uefa.europa','Europa League'],['uefa.champions','Champions League'],['uefa.europa.conf','Conference League'],['tur.cup','Turkse beker']];
-const DEF_CH={'Süper Lig':'Geen NL-zender · stream: TOTO / bet365 / Unibet · TR: beIN Sports','Europa League':'Ziggo Sport','Champions League':'Ziggo Sport','Conference League':'Ziggo Sport','Turkse beker':'Stream: TOTO / bet365 · TR: ATV','UFC':'HBO Max (Sport) · soms Eurosport 1'};
-const ALERTS=[[1440,'24 uur'],[60,'1 uur'],[5,'5 minuten']];
+const {DEF_CH,ALERTS,TAGN,fT,fD,dk,iso,addD,sortEv}=SW;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let chans=Object.assign({},DEF_CH,ls.get('sw_ch',{}));
 let fired=ls.get('sw_fired',{}), filter=ls.get('sw_f','all'), events=ls.get('sw_cache',[]);
-const fT=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-const fD=d=>d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
-const dk=d=>d.toLocaleDateString('sv-SE');
-const ymd=d=>dk(d).replace(/-/g,'');
 function left(ms){if(ms<=0)return 'nu';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d}d ${h}u`:h?`${h}u ${String(mi).padStart(2,'0')}m`:`${mi} min`}
-
-// ---------- Feestdagen: NL, TR en İslami günler (lokaal berekend) ----------
-const pad=n=>String(n).padStart(2,'0');
-const iso=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
-const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d.getFullYear(),d.getMonth()+1,d.getDate())};
-function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return iso(y,mo,da)}
-let HF;try{HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',timeZone:'UTC'});if(!/^\d/.test(HF.format(new Date())))throw 0}catch{try{HF=new Intl.DateTimeFormat('en-u-ca-islamic-nu-latn',{day:'numeric',month:'numeric',timeZone:'UTC'})}catch{HF=null}}
-function hijri(s){const p=HF.formatToParts(new Date(s+'T12:00:00Z'));return [+p.find(x=>x.type=='month').value,+p.find(x=>x.type=='day').value]}
-function holidays(){
-  const out=[],t=new Date(),y0=t.getFullYear(),from=addD(iso(y0,t.getMonth()+1,t.getDate()),-1),to=addD(from,400);
-  const add=(date,title,tags,note='')=>{if(date>=from&&date<=to)out.push({id:'h'+date+title,kind:'dag',allDay:true,date,start:date+'T00:00:00',title,tags,note,state:'pre',comp:'Feestdag'})};
-  for(const y of [y0,y0+1]){
-    const e=easter(y),kd=new Date(y,3,27).getDay()==0?iso(y,4,26):iso(y,4,27);
-    [[iso(y,1,1),'Nieuwjaarsdag'],[addD(e,-2),'Goede Vrijdag','geen vrije dag voor iedereen'],[e,'Eerste Paasdag'],[addD(e,1),'Tweede Paasdag'],[kd,'Koningsdag'],
-     [iso(y,5,5),'Bevrijdingsdag',y%5==0?'vrije dag (lustrumjaar)':'vrij voor overheid, niet voor iedereen'],[addD(e,39),'Hemelvaartsdag'],[addD(e,49),'Eerste Pinksterdag'],[addD(e,50),'Tweede Pinksterdag'],
-     [iso(y,12,5),'Sinterklaasavond','geen officiële vrije dag'],[iso(y,12,25),'Eerste Kerstdag'],[iso(y,12,26),'Tweede Kerstdag']].forEach(([d,n,o])=>add(d,n,['nl'],o));
-    [[iso(y,1,1),'Yılbaşı'],[iso(y,4,23),'Ulusal Egemenlik ve Çocuk Bayramı'],[iso(y,5,1),'Emek ve Dayanışma Günü (1 Mayıs)'],[iso(y,5,19),"Atatürk'ü Anma, Gençlik ve Spor Bayramı"],
-     [iso(y,7,15),'Demokrasi ve Millî Birlik Günü'],[iso(y,8,30),'Zafer Bayramı'],[iso(y,10,28),'Cumhuriyet Bayramı Arifesi','yarım gün tatil'],[iso(y,10,29),'Cumhuriyet Bayramı'],[iso(y,11,10),'Atatürk Anma Günü','saat 09.05 saygı duruşu, geen vrije dag']].forEach(([d,n,o])=>add(d,n,['tr'],o));
-  }
-  if(HF){
-    let firstFri=null;
-    for(let d=addD(from,-40);d<=to;d=addD(d,1)){
-      const [m,dd]=hijri(d),wd=new Date(d+'T12:00:00').getDay();
-      const A=(n,tags,o)=>add(d,n,tags,o);
-      if(m==1&&dd==1)A('Hicri Yılbaşı',['isl'],'Islamitisch nieuwjaar');
-      if(m==1&&dd==10)A('Aşure Günü',['isl']);
-      if(m==3&&dd==11)A('Mevlid Kandili',['isl'],'kandil: vanavond na zonsondergang');
-      if(m==7&&dd==1){A('Üç Ayların Başlangıcı',['isl'],'begin van Recep, Şaban en Ramazan');firstFri=null}
-      if(m==7&&wd==5&&!firstFri){firstFri=d;add(addD(d,-1),'Regaip Kandili',['isl'],'kandil: donderdagavond')}
-      if(m==7&&dd==26)A('Miraç Kandili',['isl'],'kandil: vanavond na zonsondergang');
-      if(m==8&&dd==14)A('Berat Kandili',['isl'],'kandil: vanavond na zonsondergang');
-      if(m==9&&dd==1){A('Ramazan başlangıcı (ilk oruç)',['isl'],'eerste vastendag');add(addD(d,-1),'İlk teravih & ilk sahur',['isl'],'vanavond eerste teravih, vannacht eerste sahur')}
-      if(m==9&&dd==26)A('Kadir Gecesi',['isl'],'vanavond na zonsondergang');
-      if(m==10&&dd==1){add(addD(d,-1),'Ramazan Bayramı Arifesi',['isl','tr'],'yarım gün tatil in Turkije');[1,2,3].forEach(i=>add(addD(d,i-1),`Ramazan Bayramı ${i}. Gün`,['isl','tr'],'officiële vrije dag in Turkije'))}
-      if(m==12&&dd==9)A('Kurban Bayramı Arifesi',['isl','tr'],'yarım gün tatil in Turkije');
-      if(m==12&&dd==10)[1,2,3,4].forEach(i=>add(addD(d,i-1),`Kurban Bayramı ${i}. Gün`,['isl','tr'],'officiële vrije dag in Turkije'));
-    }
-  }
-  return out;
-}
-let HOL=[];try{HOL=holidays()}catch(e){console.warn(e)}
-const all=()=>[...events,...HOL].sort((a,b)=>new Date(a.start)-new Date(b.start)||(a.kind=='dag'?-1:1));
-const TAGN={nl:'🇳🇱 Nederland',tr:'🇹🇷 Türkiye',isl:'☪ İslami gün'};
-
-async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
-async function loadSoccer(){
-  const out=[];
-  await Promise.all(SOCCER.map(async([lg,name])=>{
-    let d;try{d=await j(`${API}soccer/${lg}/teams/${BJK}/schedule?fixture=true`)}catch{return}
-    for(const e of d.events||[]){
-      const c=e.competitions?.[0];if(!c)continue;
-      const h=c.competitors.find(x=>x.homeAway=='home'),a=c.competitors.find(x=>x.homeAway=='away');
-      const bc=[...new Set((c.broadcasts||[]).map(b=>b.media?.shortName||b.names?.join(', ')).filter(Boolean))];
-      out.push({id:'s'+e.id,kind:'bjk',comp:name,start:e.date,title:`${h?.team?.displayName} – ${a?.team?.displayName}`,
-        venue:c.venue?.fullName||'',state:c.status?.type?.state||'pre',detail:c.status?.type?.shortDetail||'',
-        score:c.status?.type?.state!='pre'?`${h?.score?.displayValue??h?.score??''}–${a?.score?.displayValue??a?.score??''}`:'',espn:bc});
-    }
-  }));
-  return out;
-}
-async function loadUfc(){
-  const now=new Date(),end=new Date(now.getTime()+75*864e5),from=new Date(now.getTime()-864e5);
-  const d=await j(`${API}mma/ufc/scoreboard?dates=${ymd(from)}-${ymd(end)}&limit=100`);
-  return (d.events||[]).map(e=>{
-    const cs=[...e.competitions].sort((a,b)=>new Date(a.date)-new Date(b.date));
-    const main=cs[cs.length-1],mainStart=main?.date||e.date;
-    const fights=cs.map(c=>({t:c.date,seg:c.date==mainStart?'Main card':'Voorprogramma',w:c.type?.abbreviation||'',
-      a:(c.competitors||[]).sort((x,y)=>x.order-y.order).map(x=>({n:x.athlete?.displayName,f:x.athlete?.flag?.alt,r:x.records?.[0]?.summary,win:x.winner})),
-      st:c.status?.type?.shortDetail||''})).reverse();
-    const bc=[...new Set(cs.flatMap(c=>(c.broadcasts||[]).flatMap(b=>b.names||[])))];
-    const live=cs.some(c=>c.status?.type?.state=='in'),done=cs.every(c=>c.status?.type?.state=='post');
-    return {id:'u'+e.id,kind:'ufc',comp:'UFC',start:mainStart,prelims:e.date,title:e.name,
-      headline:main?(main.competitors||[]).map(x=>x.athlete?.displayName).join(' vs '):'',
-      venue:e.competitions?.[0]?.venue?.fullName||'',state:live?'in':done?'post':'pre',fights,espn:bc};
-  });
-}
+let HOL=[];try{HOL=SW.holidays()}catch(e){console.warn(e)}
+const all=()=>sortEv([...events,...HOL]);
 async function refresh(){
   $('#st').textContent='Bijwerken…';
-  const [s,u]=await Promise.allSettled([loadSoccer(),loadUfc()]);
-  const got=[...(s.value||[]),...(u.value||[])];
-  if(got.length){
-    const cut=Date.now()-6*36e5;
-    events=got.filter(e=>new Date(e.start).getTime()>cut||e.state=='in').sort((a,b)=>new Date(a.start)-new Date(b.start));
-    ls.set('sw_cache',events);
-    $('#st').textContent='Bijgewerkt '+fT(new Date());
-  }else $('#st').textContent=events.length?'Offline: laatst bekende programma':'Kon programma niet laden';
+  let got=[];try{got=await SW.loadSports()}catch{}
+  if(got.length){events=got;ls.set('sw_cache',events);$('#st').textContent='Bijgewerkt '+fT(new Date());}
+  else $('#st').textContent=events.length?'Offline: laatst bekende programma':'Kon programma niet laden';
   render();
 }
-const chOf=e=>chans[e.comp]||'Zender onbekend';
+const chOf=e=>chans[e.ch||e.comp]||DEF_CH[e.ch||e.comp]||'Zender onbekend';
 function render(){
   const list=all().filter(e=>filter=='all'||e.kind==filter);
   const now=Date.now(),sp=(filter=='dag'?all():list).filter(e=>e.kind!='dag'),nx=sp.find(e=>e.state=='in')||sp.find(e=>new Date(e.start)>now);
@@ -214,7 +141,7 @@ function render(){
   const hs=HOL.filter(h=>h.date==tk||h.date==tm);
   $('#today').innerHTML=hs.map(h=>`${h.date==tk?'Vandaag':'Morgen'}: <b>${esc(h.title)}</b>${h.note?' · '+esc(h.note):''}`).join('<br>');
   const box=$('#next');
-  if(nx){const d=new Date(nx.start);box.className='next'+(nx.kind=='ufc'?' ufc':'');
+  if(nx){const d=new Date(nx.start);box.className='next'+(nx.kind=='ufc'||nx.land=='tr'?' ufc':'');
     box.innerHTML=`<span class="lab">${nx.state=='in'?'Nu live':'Eerstvolgende'} · ${esc(nx.comp)}</span>
     <div><div class="t">${esc(nx.kind=='ufc'?nx.headline||nx.title:nx.title)}</div>
     <div class="meta">${esc(fD(d))} · ${esc(fT(d))} · ${esc(chOf(nx))}</div></div>
@@ -222,27 +149,40 @@ function render(){
   else box.innerHTML='<span class="lab">Geen wedstrijden gevonden</span>';
   if(!list.length){$('#list').innerHTML='<div class="empty">Geen wedstrijden in deze selectie.</div>';return}
   let last='';
+  const opened=new Set([...document.querySelectorAll('.ev[open]')].map(x=>x.dataset.id));
   $('#list').innerHTML=list.map(e=>{
     const d=new Date(e.start),k=dk(d),ms=d-now;
-    if(e.kind=='dag'){const head=k!=last?`<div class="day">${esc(fD(d))}</div>`:'';last=k;
-      return head+`<article class="ev dag ${esc(e.tags[0])}"><div class="tm">hele dag</div><div><div class="ttl">${esc(e.title)}</div>
-      <div>${e.tags.map(t=>`<span class="tag ${esc(t)}">${esc(TAGN[t])}</span>`).join('')}${e.note?`<span class="info">${esc(e.note)}</span>`:''}</div></div></article>`}
     const head=k!=last?`<div class="day">${esc(fD(d))}</div>`:'';last=k;
+    const op=opened.has(e.id)?' open':'';
+    if(e.kind=='dag'){const inf=SW.infoOf(e.title),hj=SW.hijriLabel(e.date);
+      return head+`<details class="ev dag ${esc(e.tags[0])}" data-id="${esc(e.id)}"${op}><summary><div class="tm">hele dag</div><div><div class="ttl">${esc(e.title)}</div>
+      <div>${e.tags.map(t=>`<span class="tag ${esc(t)}">${esc(TAGN[t])}</span>`).join('')}${e.note?`<span class="info">${esc(e.note)}</span>`:''}</div><span class="more-h">Meer info</span></div></summary>
+      <div class="more">${inf?`<p>${esc(inf)}</p>`:''}<dl><dt>Datum</dt><dd>${esc(fD(d))}</dd>${hj?`<dt>Hicri</dt><dd>${esc(hj)}</dd>`:''}<dt>Soort</dt><dd>${esc(e.tags.map(t=>TAGN[t]).join(' · '))}</dd>${e.note?`<dt>Let op</dt><dd>${esc(e.note)}</dd>`:''}</dl></div></details>`}
     const soon=ms>0&&ms<36e5;
     const espn=e.espn?.length?` · VS: ${esc(e.espn.join(', '))}`:'';
     const pre=e.kind=='ufc'&&e.prelims&&e.prelims!=e.start?`<small>voorprog. ${esc(fT(new Date(e.prelims)))}</small>`:'<small>'+esc(e.comp)+'</small>';
-    let card='';
-    if(e.kind=='ufc'&&e.fights?.length){let sg='';card=`<details class="card"><summary>Alle ${e.fights.length} partijen: wie tegen wie</summary><table>${e.fights.map((f,i)=>{
-      const s=f.seg!=sg?`<tr class="seg"><td colspan="3">${esc(f.seg)} · ${esc(fT(new Date(f.t)))}</td></tr>`:'';sg=f.seg;
-      const nm=f.a.map(x=>`${x.win?'✓ ':''}${esc(x.n)}${x.r?` <span class="st">(${esc(x.r)})</span>`:''}`).join(' <b>vs</b> ');
-      return s+`<tr class="${i==0?'main':''}"><td>${nm}${i==0?' <span class="st">· main event</span>':''}</td><td class="w">${esc(f.w)}</td></tr>`}).join('')}</table></details>`}
     const status=e.state=='in'?`<span style="color:var(--red)">LIVE ${esc(e.score||'')} ${esc(e.detail||'')}</span>`:e.state=='post'?`Afgelopen ${esc(e.score||'')}`:esc(left(ms));
-    return head+`<article class="ev ${e.kind}${e.state=='in'?' live':''}${soon?' soon':''}">
+    let more='';
+    const rows=[['Competitie',e.comp],['Aftrap NL',`${fD(d)} · ${fT(d)}`],['Saat (TSİ)',SW.fTR(d)],['Zender',chOf(e)],e.espn?.length?['Zender VS',e.espn.join(', ')]:null,e.venue?['Locatie',e.venue]:null,e.score?['Stand',e.score+(e.detail?' · '+e.detail:'')]:null].filter(Boolean);
+    if(e.kind=='ufc'){
+      rows.splice(1,1,['Voorprogramma',`${fD(new Date(e.prelims||e.start))} · ${fT(new Date(e.prelims||e.start))}`],['Main card',`${fT(d)}`]);
+      let sg='';more=`<p><b>Main event:</b> ${esc(e.headline)}</p><dl>${rows.map(([x,y])=>`<dt>${esc(x)}</dt><dd>${esc(y)}</dd>`).join('')}</dl>
+      <p><b>Alle ${e.fights.length} partijen</b></p><table>${e.fights.map((f,i)=>{
+      const s=f.seg!=sg?`<tr class="seg"><td colspan="3">${esc(f.seg)} · ${esc(fT(new Date(f.t)))}</td></tr>`:'';sg=f.seg;
+      const nm=f.a.map(x=>`${x.win?'✓ ':''}${esc(x.n)}${x.f?` <span class="st">${esc(x.f)}</span>`:''}${x.r?` <span class="st">(${esc(x.r)})</span>`:''}`).join(' <b>vs</b> ');
+      return s+`<tr class="${i==0?'main':''}"><td>${nm}${i==0?' <span class="st">· main event</span>':''}</td><td class="w">${esc(f.w)}</td></tr>`}).join('')}</table>`;
+    }else{
+      const who=e.kind=='bjk'?'Beşiktaş':e.land=='nl'?'Oranje':'Türkiye';
+      const isHome=/^(Besiktas|Beşiktaş|Netherlands|Türkiye|Turkey)$/.test(e.home||'');
+      more=`<p>${esc(who)} speelt ${isHome?'thuis':'uit'} tegen <b>${esc(isHome?e.away:e.home)}</b> in de ${esc(e.comp)}.</p><dl>${rows.map(([x,y])=>`<dt>${esc(x)}</dt><dd>${esc(y)}</dd>`).join('')}</dl>`;
+    }
+    if(e.link&&/^https:\/\//.test(e.link))more+=`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Wedstrijdpagina met opstellingen en statistieken ↗</a></p>`;
+    return head+`<details class="ev ${e.kind} ${esc(e.land||'')}${e.state=='in'?' live':''}${soon?' soon':''}" data-id="${esc(e.id)}"${op}><summary>
       <div class="tm">${esc(fT(d))}${pre}</div>
-      <div><div class="ttl">${esc(e.kind=='ufc'?e.title:e.title)}</div>
+      <div><div class="ttl">${esc(e.title)}</div>
       <div class="info">${e.kind=='ufc'&&e.headline?'Main event: '+esc(e.headline)+' · ':''}${esc(e.venue)}${espn}</div>
-      <span class="ch">📺 ${esc(chOf(e))}</span></div>
-      <div class="cd" data-cd="${esc(e.start)}">${status}<span class="al">alarm: 24u · 1u · 5m</span></div>${card}</article>`;
+      <span class="ch">📺 ${esc(chOf(e))}</span><span class="more-h">${e.kind=='ufc'?`Meer info · alle ${e.fights?.length||0} partijen`:'Meer info'}</span></div>
+      <div class="cd" data-cd="${esc(e.start)}">${status}<span class="al">alarm: 24u · 1u · 5m</span></div></summary><div class="more">${more}</div></details>`;
   }).join('');
 }
 function tick(){
@@ -262,30 +202,11 @@ function notify(e,lab){
   if($('#sound').checked)beep();
 }
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.8);o.start();o.stop(a.currentTime+.8)}catch{}}
-function icsDate(s){return new Date(s).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')}
-const icsEsc=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
-function buildICS(list){
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sportwekker//NL','CALSCALE:GREGORIAN','X-WR-CALNAME:Beşiktaş · UFC · Feestdagen'];
-  for(const e of list.filter(x=>x.state=='pre')){
-    if(e.kind=='dag'){const s=e.date.replace(/-/g,''),en=addD(e.date,1).replace(/-/g,''),tg=e.tags.map(t=>TAGN[t]).join(' · ');
-      L.push('BEGIN:VEVENT',`UID:${e.date}-${icsEsc(e.title).replace(/[^A-Za-z0-9]/g,'')}@sportwekker`,`DTSTAMP:${icsDate(new Date())}`,`DTSTART;VALUE=DATE:${s}`,`DTEND;VALUE=DATE:${en}`,
-        `SUMMARY:${icsEsc((e.tags.includes('isl')?'☪ ':e.tags[0]=='nl'?'🇳🇱 ':'🇹🇷 ')+e.title)}`,`DESCRIPTION:${icsEsc(tg+(e.note?'\n'+e.note:''))}`,'TRANSP:TRANSPARENT',
-        'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc('Morgen: '+e.title)}`,'TRIGGER:-PT15H','END:VALARM','END:VEVENT');continue}
-    const dur=e.kind=='ufc'?4*36e5:2*36e5,end=new Date(new Date(e.start).getTime()+dur).toISOString();
-    const sum=e.kind=='ufc'?`🥊 ${e.title}`:`⚽ ${e.title}`;
-    let desc=`${e.comp} · Zender: ${chOf(e)}`;
-    if(e.kind=='ufc')desc+=`\nMain event: ${e.headline}\n`+e.fights.map(f=>`${fT(new Date(f.t))} ${f.a.map(x=>x.n).join(' vs ')} (${f.w})`).join('\n');
-    L.push('BEGIN:VEVENT',`UID:${e.id}@sportwekker`,`DTSTAMP:${icsDate(new Date())}`,`DTSTART:${icsDate(e.start)}`,`DTEND:${icsDate(end)}`,
-      `SUMMARY:${icsEsc(sum)}`,`LOCATION:${icsEsc(chOf(e)+(e.venue?' · '+e.venue:''))}`,`DESCRIPTION:${icsEsc(desc)}`);
-    for(const [m,lab] of ALERTS)L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(`Over ${lab}: ${sum} · ${chOf(e)}`)}`,`TRIGGER:-PT${m}M`,'END:VALARM');
-    L.push('END:VEVENT');
-  }
-  L.push('END:VCALENDAR');return L.join('\r\n');
-}
+const buildICS=list=>SW.buildICS(list,chOf);
 window.buildICS=()=>buildICS(all());
 $('#ics').onclick=()=>{const list=all().filter(e=>filter=='all'||e.kind==filter);
   const url=URL.createObjectURL(new Blob([buildICS(list)],{type:'text/calendar'}));
-  const a=document.createElement('a');a.href=url;a.download='besiktas-ufc.ics';document.body.append(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=url;a.download='sportwekker.ics';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),5e3)};
 $('#notif').onclick=async()=>{
   if(!('Notification'in window)){$('#notif').textContent='Meldingen niet ondersteund: gebruik agenda';return}
@@ -296,6 +217,7 @@ document.querySelectorAll('[data-f]').forEach(b=>{b.setAttribute('aria-pressed',
   document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x==b));render()}});
 $('#chs').innerHTML=Object.keys(DEF_CH).map((k,i)=>`<div><label for="ch${i}">${esc(k)}</label><input id="ch${i}" data-k="${esc(k)}" value="${esc(chans[k])}"></div>`).join('');
 $('#chs').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)return;chans[k]=ev.target.value;ls.set('sw_ch',chans);render()});
+$('#copy').onclick=async()=>{const i=$('#suburl');try{await navigator.clipboard.writeText(i.value);$('#copy').textContent='Gekopieerd ✓'}catch{i.select();$('#copy').textContent='Selecteer en kopieer'}};
 render();refresh();
 setInterval(refresh,5*6e4);setInterval(tick,15e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();tick()}});
